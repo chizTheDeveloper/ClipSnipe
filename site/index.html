@@ -117,6 +117,20 @@
     .visual { position: relative; border-radius: 20px; border: 1px solid var(--line-2); background: linear-gradient(160deg, var(--panel-2), var(--bg-2)); padding: 32px; min-height: 440px; overflow: hidden; display: grid; place-items: center; }
     .visual::before { content: ""; position: absolute; width: 70%; height: 70%; background: var(--g, var(--grad)); filter: blur(80px); opacity: .28; }
     .visual > * { position: relative; }
+    /* photo visuals */
+    .visual.photo { padding: 0; display: block; aspect-ratio: 1386 / 920; min-height: 0; }
+    .visual.photo::before { display: none; }
+    .visual.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .visual.photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(5, 8, 15, .7)); pointer-events: none; }
+    .visual.photo .overlay { position: absolute; left: 20px; bottom: 20px; z-index: 1; width: min(340px, calc(100% - 40px)); }
+    .visual.photo .overlay.right { left: auto; right: 20px; width: min(260px, calc(100% - 40px)); }
+    .visual.photo .moment, .visual.photo .signals { background: rgba(8, 12, 21, .82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 12px 40px rgba(0, 0, 0, .45); }
+    .visual.photo .signals { border: 1px solid var(--line-2); border-radius: 12px; padding: 12px 14px; gap: 9px; }
+    .visual.photo .sig { background: none; border: 0; padding: 0; }
+    .visual.photo .sig span { margin-bottom: 5px; font-size: 12px; }
+    .visual.photo .meter { height: 5px; }
+    .visual.photo .overlay.right { width: min(210px, calc(100% - 40px)); }
+    @media (max-width: 560px) { .visual.photo .overlay { left: 12px; bottom: 12px; } .visual.photo .overlay.right { right: 12px; width: 170px; } }
 
     /* visual 1: live monitor */
     .monitor { width: 100%; display: grid; gap: 12px; }
@@ -335,14 +349,10 @@
           </ul>
           <a class="link dl-link" href="https://github.com/chizTheDeveloper/rovekt-releases/releases/latest/download/Rovekt-Setup.exe">Start clipping →</a>
         </div>
-        <div class="visual" aria-hidden="true">
-          <div class="monitor">
-            <div class="feed">
-              <div class="feed-head"><span class="dot"></span>Watching your stream<span class="live">LIVE</span></div>
-              <div class="wave" id="wave"></div>
-            </div>
+        <div class="visual photo">
+          <img src="streamer-gaming.jpg" alt="A streamer in headphones playing a game at a neon-lit desk" width="1386" height="920" loading="lazy" decoding="async" />
+          <div class="overlay" aria-hidden="true">
             <div class="moment"><span class="ic">★</span><div><b>Moment found</b><small>Clutch round, chat spiked</small></div><span class="tag">Clipped</span></div>
-            <div class="moment"><span class="ic">★</span><div><b>Moment found</b><small>Loud reaction on facecam</small></div><span class="tag">Clipped</span></div>
           </div>
         </div>
       </div>
@@ -359,13 +369,12 @@
           </ul>
           <a class="link" href="#faq">How the rating works →</a>
         </div>
-        <div class="visual" style="--g:linear-gradient(120deg,#22c55e,#22d3ee)" aria-hidden="true">
-          <div class="react">
-            <div class="facecam"><div class="face"></div><div class="box"></div></div>
+        <div class="visual photo" style="--g:linear-gradient(120deg,#22c55e,#22d3ee)">
+          <img src="creator-camera.jpg" alt="A creator laughing while filming on a phone" width="1386" height="920" loading="lazy" decoding="async" />
+          <div class="overlay right" aria-hidden="true">
             <div class="signals">
               <div class="sig"><span>Face <b>High</b></span><div class="meter"><i style="width:92%"></i></div></div>
               <div class="sig"><span>Voice <b>High</b></span><div class="meter"><i style="width:84%"></i></div></div>
-              <div class="sig"><span>Chat <b>Busy</b></span><div class="meter"><i style="width:71%"></i></div></div>
               <div class="sig"><span>Clip score <b>9.4</b></span><div class="meter"><i style="width:94%"></i></div></div>
             </div>
           </div>
@@ -523,7 +532,7 @@
 
     // audio-style bars for the live visual; a few "hot" ones mark found moments
     const wave = document.getElementById('wave');
-    for (let i = 0; i < 48; i++) {
+    for (let i = 0; wave && i < 48; i++) {
       const b = document.createElement('i');
       const hot = (i > 14 && i < 19) || (i > 35 && i < 39);
       b.style.height = `${hot ? 70 + Math.random() * 30 : 15 + Math.random() * 40}%`;
