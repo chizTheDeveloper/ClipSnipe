@@ -84,8 +84,10 @@
     },
     "publish": [
       {
-        "provider": "generic",
-        "url": "https://storage.googleapis.com/rovekt-downloads/"
+        "provider": "github",
+        "owner": "chizTheDeveloper",
+        "repo": "rovekt-releases",
+        "releaseType": "release"
       }
     ]
   }

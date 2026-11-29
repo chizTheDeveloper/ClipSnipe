@@ -117,7 +117,7 @@
       <nav class="nav-links">
         <a href="#features">Features</a>
         <a href="#how">How it works</a>
-        <a class="btn btn-small dl-link" href="https://storage.googleapis.com/rovekt-downloads/Rovekt-Setup.exe">Download</a>
+        <a class="btn btn-small dl-link" href="https://github.com/chizTheDeveloper/rovekt-releases/releases/latest/download/Rovekt-Setup.exe">Download</a>
       </nav>
     </div>
   </header>
@@ -129,7 +129,7 @@
         <h1>Your best stream moments, <em>clipped and ready to post</em></h1>
         <p class="lead">Rovekt watches your stream, catches the moments worth posting, and turns them into captioned vertical Shorts. You get on with streaming.</p>
         <div class="cta">
-          <a class="btn btn-primary dl-link" href="https://storage.googleapis.com/rovekt-downloads/Rovekt-Setup.exe">
+          <a class="btn btn-primary dl-link" href="https://github.com/chizTheDeveloper/rovekt-releases/releases/latest/download/Rovekt-Setup.exe">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.4 4.5v7H3zm0 13 7.4 1v-7H3zm8.3 1.1L21 21v-8.5h-9.7zm0-15.2v7.1H21V3z" /></svg>
             Download for Windows
           </a>
@@ -213,7 +213,7 @@
         <div class="download">
           <h2>Get Rovekt for Windows</h2>
           <p>Free while in early access. Updates install themselves.</p>
-          <a class="btn btn-primary dl-link" href="https://storage.googleapis.com/rovekt-downloads/Rovekt-Setup.exe">
+          <a class="btn btn-primary dl-link" href="https://github.com/chizTheDeveloper/rovekt-releases/releases/latest/download/Rovekt-Setup.exe">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16" /></svg>
             Download Rovekt
           </a>
@@ -241,14 +241,16 @@
     const header = document.querySelector('header');
     addEventListener('scroll', () => header.classList.toggle('scrolled', scrollY > 8), { passive: true });
 
-    // latest version, size and direct link from the download bucket (the buttons work without it)
-    fetch('https://storage.googleapis.com/rovekt-downloads/latest.json', { cache: 'no-store' })
+    // latest version and size from GitHub Releases (the buttons work without it)
+    fetch('https://api.github.com/repos/chizTheDeveloper/rovekt-releases/releases/latest')
       .then((r) => (r.ok ? r.json() : null))
-      .then((v) => {
-        if (!v || !v.version) return;
-        document.getElementById('dlMeta').textContent = `Free · Version ${v.version} · ${v.sizeMB} MB · Windows 10 and 11 (64-bit)`;
-        document.getElementById('footVer').textContent = `Version ${v.version}`;
-        if (v.url) document.querySelectorAll('.dl-link').forEach((a) => { a.href = v.url; });
+      .then((rel) => {
+        const version = rel?.tag_name?.replace(/^v/, '');
+        if (!version) return;
+        const exe = (rel.assets || []).find((a) => a.name === 'Rovekt-Setup.exe');
+        const size = exe ? ` · ${Math.round(exe.size / 1048576)} MB` : '';
+        document.getElementById('dlMeta').textContent = `Free · Version ${version}${size} · Windows 10 and 11 (64-bit)`;
+        document.getElementById('footVer').textContent = `Version ${version}`;
       })
       .catch(() => {});
   </script>

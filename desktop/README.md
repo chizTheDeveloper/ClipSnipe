@@ -1,7 +1,7 @@
 # Rovekt desktop app (Windows)
 
 The installable Rovekt: an Electron window around the same server and UI as `npm run app`, set up like Akosile's
-desktop app (electron-builder NSIS installer, electron-updater, downloads in a Google Cloud Storage bucket).
+desktop app (electron-builder NSIS installer, electron-updater), with downloads on GitHub Releases (free).
 
 | | |
 |---|---|
@@ -27,32 +27,25 @@ npm test
 # 1. bump "version" in desktop/package.json (installed apps only update to a HIGHER version)
 npm test
 npm run dist      # -> dist/Rovekt-Setup-<version>.exe (~150 MB), .blockmap and latest.yml
-npm run publish   # uploads to gs://rovekt-downloads (latest.yml last) and verifies the upload
+npm run publish   # GitHub release in chizTheDeveloper/rovekt-releases (needs `gh auth login` once), verifies the upload
 ```
 
-Installed copies check `latest.yml` at start-up and every 4 hours, download the new version in the background
+Installed copies check the latest GitHub release at start-up and every 4 hours, download the new version in the background
 and install it when the user closes Rovekt. The title bar says so while it waits.
 
 The UI comes from the bundled server, so **every change to `src/` or `public/` needs a new version** to reach users.
 
-## One-time setup
+## Hosting
 
-**Download bucket** (needs billing on the Google Cloud project):
-
-```bash
-gcloud storage buckets create gs://rovekt-downloads --project=rovekt-app-7429 --location=us-central1 --uniform-bucket-level-access
-gcloud storage buckets add-iam-policy-binding gs://rovekt-downloads --member=allUsers --role=roles/storage.objectViewer
-gcloud storage buckets update gs://rovekt-downloads --cors-file=desktop/bucket-cors.json
-```
-
-**Landing page** (`site/`, Firebase Hosting, free): from the repo root, `npx firebase-tools login` once, then
-`npx firebase-tools deploy --only hosting`. It goes live at https://rovekt-app-7429.web.app and reads the current
-version from `latest.json` in the bucket, so it doesn't need redeploying for new releases.
+- **Downloads:** public repo `chizTheDeveloper/rovekt-releases`, which holds installers only; the code stays in the private repo.
+  The website links to `https://github.com/chizTheDeveloper/rovekt-releases/releases/latest/download/Rovekt-Setup.exe`.
+- **Website** (`site/`): Firebase Hosting at https://rovekt-app-7429.web.app. Deploy changes from the repo root with
+  `npx firebase-tools deploy --only hosting`. It reads the current version from GitHub, so new releases need no redeploy.
 
 ## Notes
 
 - **Unsigned for now:** Windows SmartScreen warns on first install ("More info → Run anyway"), and anyone who can
-  write to the bucket could push an update. Keep bucket write access to release owners. With a code-signing
+  publish to the releases repo could push an update. Keep write access to the releases repo to release owners. With a code-signing
   certificate, set `build.win.signtoolOptions.publisherName` and electron-updater will reject unsigned updates.
 - **Google sign-in** opens the user's browser (Google blocks sign-in inside app windows); the browser hands the
   session back to the app with a one-time code (`DesktopHandoff` in `src/auth.ts`). Email sign-in works in the app.
