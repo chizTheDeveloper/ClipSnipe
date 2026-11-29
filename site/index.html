@@ -7,17 +7,17 @@
   <meta name="description" content="Rovekt watches your Twitch stream, catches the moments worth posting, and turns them into captioned vertical Shorts. Free download for Windows." />
   <meta property="og:title" content="Rovekt: auto-clip your streams into Shorts" />
   <meta property="og:description" content="Catches your best stream moments and turns them into captioned vertical Shorts, ready to post." />
-  <meta name="theme-color" content="#08070d" />
+  <meta name="theme-color" content="#06080f" />
   <link rel="icon" href="icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #08070d; --bg-2: #0e0c16; --panel: #14111e; --panel-2: #1a1626; --line: #252032; --line-2: #322b45;
-      --text: #f3f1f8; --muted: #a29db3; --dim: #6f6a82;
-      --brand: #7c3aed; --brand-2: #9b6bff; --blue: #4f7cff; --pink: #e649a6;
-      --grad: linear-gradient(100deg, #9b6bff 0%, #6d5cff 45%, #4f9dff 100%);
+      --bg: #06080f; --bg-2: #0a0e18; --panel: #0f1522; --panel-2: #141b2b; --line: #1e2738; --line-2: #2a3650;
+      --text: #f1f5fb; --muted: #9aa6bc; --dim: #66728a;
+      --brand: #2563eb; --brand-2: #60a5fa; --blue: #38bdf8; --pink: #06b6d4;
+      --grad: linear-gradient(100deg, #60a5fa 0%, #3b82f6 45%, #22d3ee 100%);
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -28,7 +28,7 @@
 
     /* nav */
     header { position: fixed; inset: 0 0 auto; z-index: 10; transition: background .2s, border-color .2s; border-bottom: 1px solid transparent; }
-    header.scrolled { background: rgba(8, 7, 13, .82); backdrop-filter: blur(14px); border-bottom-color: var(--line); }
+    header.scrolled { background: rgba(6, 8, 15, .82); backdrop-filter: blur(14px); border-bottom-color: var(--line); }
     .nav { display: flex; align-items: center; height: 72px; gap: 40px; }
     .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 21px; text-decoration: none; letter-spacing: -.02em; }
     .nav-links { display: flex; gap: 30px; font-size: 15px; font-weight: 500; color: var(--muted); }
@@ -37,25 +37,25 @@
     .nav-cta { margin-left: auto; display: flex; align-items: center; gap: 18px; }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 10px; font-weight: 700; text-decoration: none; border: 0; cursor: pointer; transition: transform .15s, box-shadow .2s, background .2s, border-color .2s; }
-    .btn-primary { background: var(--brand); color: #fff; padding: 17px 30px; font-size: 17px; box-shadow: 0 12px 40px rgba(124, 58, 237, .45), inset 0 1px 0 rgba(255, 255, 255, .18); }
-    .btn-primary:hover { background: #8a4bf5; transform: translateY(-1px); box-shadow: 0 16px 50px rgba(124, 58, 237, .55), inset 0 1px 0 rgba(255, 255, 255, .18); }
+    .btn-primary { background: var(--brand); color: #fff; padding: 17px 30px; font-size: 17px; box-shadow: 0 12px 40px rgba(37, 99, 235, .45), inset 0 1px 0 rgba(255, 255, 255, .18); }
+    .btn-primary:hover { background: #3b82f6; transform: translateY(-1px); box-shadow: 0 16px 50px rgba(37, 99, 235, .55), inset 0 1px 0 rgba(255, 255, 255, .18); }
     .btn-ghost { padding: 16px 26px; font-size: 16px; color: var(--text); border: 1px solid var(--line-2); background: rgba(255, 255, 255, .03); }
-    .btn-ghost:hover { border-color: #4a4063; background: rgba(255, 255, 255, .06); }
+    .btn-ghost:hover { border-color: #3e4d6b; background: rgba(255, 255, 255, .06); }
     .btn-small { padding: 10px 18px; font-size: 14px; background: var(--brand); color: #fff; }
-    .btn-small:hover { background: #8a4bf5; }
+    .btn-small:hover { background: #3b82f6; }
 
     /* hero */
     .hero { position: relative; padding: 168px 0 0; text-align: center; overflow: hidden; isolation: isolate; }
     .hero-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none;
       background:
-        radial-gradient(ellipse 45% 40% at 22% 18%, rgba(155, 107, 255, .32), transparent 70%),
-        radial-gradient(ellipse 40% 38% at 80% 12%, rgba(79, 124, 255, .26), transparent 70%),
-        radial-gradient(ellipse 60% 40% at 50% 60%, rgba(230, 73, 166, .10), transparent 70%),
+        radial-gradient(ellipse 45% 40% at 22% 18%, rgba(59, 130, 246, .32), transparent 70%),
+        radial-gradient(ellipse 40% 38% at 80% 12%, rgba(34, 211, 238, .26), transparent 70%),
+        radial-gradient(ellipse 60% 40% at 50% 60%, rgba(6, 182, 212, .10), transparent 70%),
         var(--bg); }
     .hero-bg::after { content: ""; position: absolute; inset: 0; opacity: .5;
       background-image: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
       background-size: 64px 64px; mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 80%); -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 80%); }
-    .pill { display: inline-flex; align-items: center; gap: 9px; padding: 7px 15px 7px 9px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 13.5px; font-weight: 500; color: var(--muted); background: rgba(20, 17, 30, .7); }
+    .pill { display: inline-flex; align-items: center; gap: 9px; padding: 7px 15px 7px 9px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 13.5px; font-weight: 500; color: var(--muted); background: rgba(15, 21, 34, .7); }
     .pill b { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #fff; background: var(--brand); padding: 2px 8px; border-radius: 999px; }
     h1 { margin: 26px auto 22px; max-width: 980px; font-size: clamp(42px, 7.2vw, 84px); line-height: 1.02; letter-spacing: -.045em; font-weight: 900; }
     .lead { max-width: 640px; margin: 0 auto 38px; font-size: clamp(17px, 2vw, 20px); color: var(--muted); }
@@ -69,7 +69,7 @@
     .side { border-right: 1px solid var(--line); padding: 18px 14px; display: flex; flex-direction: column; gap: 6px; background: var(--bg-2); }
     .side .brandrow { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; margin: 0 6px 14px; }
     .side a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; font-size: 13px; color: var(--muted); text-decoration: none; }
-    .side a.on { background: rgba(124, 58, 237, .18); color: #fff; }
+    .side a.on { background: rgba(37, 99, 235, .18); color: #fff; }
     .side a i { width: 14px; height: 14px; border-radius: 4px; background: currentColor; opacity: .5; }
     .main { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     .main-top { display: flex; align-items: center; gap: 12px; }
@@ -90,7 +90,7 @@
     .strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg-2); padding: 34px 0; }
     .strip .wrap { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 18px 56px; }
     .strip p { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
-    .plat { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: #cfcadb; }
+    .plat { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: #cbd3e1; }
     .plat svg { width: 26px; height: 26px; }
     .arrow { color: var(--dim); font-size: 22px; }
 
@@ -108,8 +108,8 @@
     .copy h3 { font-size: clamp(28px, 3.4vw, 42px); line-height: 1.1; letter-spacing: -.03em; font-weight: 800; margin: 0 0 16px; }
     .copy p { color: var(--muted); font-size: 17.5px; margin: 0 0 22px; }
     .copy ul { list-style: none; padding: 0; margin: 0 0 26px; display: grid; gap: 10px; }
-    .copy li { display: flex; gap: 12px; font-size: 15.5px; color: #d6d2e2; }
-    .copy li::before { content: ""; flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; background: rgba(124, 58, 237, .2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b794ff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center / 12px no-repeat; }
+    .copy li { display: flex; gap: 12px; font-size: 15.5px; color: #d3dae6; }
+    .copy li::before { content: ""; flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; background: rgba(37, 99, 235, .2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393c5fd' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center / 12px no-repeat; }
     .link { font-weight: 700; text-decoration: none; color: var(--brand-2); display: inline-flex; align-items: center; gap: 6px; }
     .link:hover { gap: 10px; }
     .link, .link:hover { transition: gap .15s; }
@@ -120,38 +120,38 @@
 
     /* visual 1: live monitor */
     .monitor { width: 100%; display: grid; gap: 12px; }
-    .feed { border-radius: 12px; background: #0b0a12; border: 1px solid var(--line); padding: 14px; display: grid; gap: 10px; }
+    .feed { border-radius: 12px; background: #080c15; border: 1px solid var(--line); padding: 14px; display: grid; gap: 10px; }
     .feed-head { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
-    .feed-head .dot { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #9b6bff, #4f9dff); }
+    .feed-head .dot { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #60a5fa, #22d3ee); }
     .feed-head .live { margin-left: auto; }
     .wave { height: 54px; display: flex; align-items: flex-end; gap: 3px; }
-    .wave i { flex: 1; border-radius: 2px; background: #2c2640; }
-    .wave i.hot { background: linear-gradient(#ff7ac6, #9b6bff); }
-    .moment { display: flex; align-items: center; gap: 12px; border-radius: 12px; background: #0b0a12; border: 1px solid var(--line); padding: 12px 14px; font-size: 13.5px; }
+    .wave i { flex: 1; border-radius: 2px; background: #1f2a40; }
+    .wave i.hot { background: linear-gradient(#67e8f9, #60a5fa); }
+    .moment { display: flex; align-items: center; gap: 12px; border-radius: 12px; background: #080c15; border: 1px solid var(--line); padding: 12px 14px; font-size: 13.5px; }
     .moment b { font-weight: 700; }
     .moment small { display: block; color: var(--dim); font-size: 12px; }
     .moment .tag { margin-left: auto; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(34, 197, 94, .14); color: #4ade80; white-space: nowrap; }
-    .moment .ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: rgba(124, 58, 237, .2); color: #c4a7ff; flex: none; }
+    .moment .ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: rgba(37, 99, 235, .2); color: #93c5fd; flex: none; }
 
     /* visual 2: reactions */
     .react { width: 100%; display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; align-items: stretch; }
-    .facecam { border-radius: 14px; background: linear-gradient(160deg, #2a1f47, #111020); border: 1px solid var(--line-2); position: relative; aspect-ratio: 4 / 5; overflow: hidden; }
-    .facecam .face { position: absolute; left: 50%; top: 46%; width: 44%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 50% 40%, #6b5a8f, #3b3058); }
+    .facecam { border-radius: 14px; background: linear-gradient(160deg, #16294a, #0a1120); border: 1px solid var(--line-2); position: relative; aspect-ratio: 4 / 5; overflow: hidden; }
+    .facecam .face { position: absolute; left: 50%; top: 46%; width: 44%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 50% 40%, #4b6a96, #283e60); }
     .facecam .box { position: absolute; left: 22%; top: 18%; width: 56%; height: 56%; border: 2px solid #4ade80; border-radius: 10px; box-shadow: 0 0 24px rgba(74, 222, 128, .35); }
-    .facecam .box::after { content: "Big reaction"; position: absolute; top: -26px; left: -2px; font: 700 11px Inter, sans-serif; color: #08070d; background: #4ade80; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+    .facecam .box::after { content: "Big reaction"; position: absolute; top: -26px; left: -2px; font: 700 11px Inter, sans-serif; color: #06080f; background: #4ade80; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
     .signals { display: grid; gap: 10px; align-content: center; }
-    .sig { border-radius: 12px; background: #0b0a12; border: 1px solid var(--line); padding: 12px 14px; }
+    .sig { border-radius: 12px; background: #080c15; border: 1px solid var(--line); padding: 12px 14px; }
     .sig span { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
     .sig span b { color: var(--text); }
-    .meter { height: 7px; border-radius: 4px; background: #231e33; overflow: hidden; }
+    .meter { height: 7px; border-radius: 4px; background: #1a2234; overflow: hidden; }
     .meter i { display: block; height: 100%; border-radius: 4px; background: var(--grad); }
 
     /* visual 3: vertical phone */
     .phones { display: flex; align-items: center; justify-content: center; gap: 18px; width: 100%; }
-    .phone { width: 34%; max-width: 190px; aspect-ratio: 9 / 18; border-radius: 26px; border: 6px solid #1f1a2d; background: #000; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 30px 60px rgba(0, 0, 0, .5); }
+    .phone { width: 34%; max-width: 190px; aspect-ratio: 9 / 18; border-radius: 26px; border: 6px solid #18202f; background: #000; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 30px 60px rgba(0, 0, 0, .5); }
     .phone.side-p { width: 26%; opacity: .55; transform: scale(.9); }
-    .phone .top { flex: 0 0 38%; background: linear-gradient(160deg, #3b2a63, #1b1530); position: relative; }
-    .phone .top::after { content: ""; position: absolute; left: 50%; top: 52%; width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: #6b5a8f; }
+    .phone .top { flex: 0 0 38%; background: linear-gradient(160deg, #1e3a6b, #0f1a30); position: relative; }
+    .phone .top::after { content: ""; position: absolute; left: 50%; top: 52%; width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: #4b6a96; }
     .phone .bottom { flex: 1; background: linear-gradient(170deg, #134e4a, #0c1a2b); position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; }
     .phone .word { font: 900 clamp(11px, 1.5vw, 17px) Inter, sans-serif; letter-spacing: -.01em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 0 #000, 0 0 12px rgba(0, 0, 0, .6); }
     .phone .word.y { color: #fde047; }
@@ -159,7 +159,7 @@
 
     /* visual 4: library + post */
     .library { width: 100%; display: grid; gap: 10px; }
-    .lib-row { display: grid; grid-template-columns: 38px 1fr auto; gap: 14px; align-items: center; border-radius: 12px; background: #0b0a12; border: 1px solid var(--line); padding: 9px 12px; }
+    .lib-row { display: grid; grid-template-columns: 38px 1fr auto; gap: 14px; align-items: center; border-radius: 12px; background: #080c15; border: 1px solid var(--line); padding: 9px 12px; }
     .lib-row > div { min-width: 0; }
     .lib-row .th { width: 38px; aspect-ratio: 9 / 14; border-radius: 6px; background: linear-gradient(170deg, var(--a), var(--b)); }
     .lib-row b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -167,11 +167,11 @@
     .lib-row .sc { font: 800 13px Inter, sans-serif; color: #fde68a; }
     .lib-row .post { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 8px; background: #ff0033; color: #fff; white-space: nowrap; }
     .lib-row .post.done { background: rgba(34, 197, 94, .15); color: #4ade80; }
-    .lib-row .post.sch { background: rgba(79, 124, 255, .16); color: #8eaaff; }
+    .lib-row .post.sch { background: rgba(34, 211, 238, .16); color: #8eaaff; }
 
     /* stats band */
     .band { padding: 0 0 8px; }
-    .band-in { border-radius: 24px; border: 1px solid var(--line-2); background: linear-gradient(120deg, rgba(155, 107, 255, .16), rgba(79, 124, 255, .10) 60%, rgba(230, 73, 166, .10)), var(--bg-2); display: grid; grid-template-columns: repeat(4, 1fr); }
+    .band-in { border-radius: 24px; border: 1px solid var(--line-2); background: linear-gradient(120deg, rgba(59, 130, 246, .16), rgba(34, 211, 238, .10) 60%, rgba(6, 182, 212, .10)), var(--bg-2); display: grid; grid-template-columns: repeat(4, 1fr); }
     .stat { padding: 44px 28px; text-align: center; }
     .stat + .stat { border-left: 1px solid var(--line); }
     .stat strong { display: block; font-size: clamp(36px, 4.4vw, 54px); line-height: 1; font-weight: 900; letter-spacing: -.04em; margin-bottom: 10px; }
@@ -183,10 +183,10 @@
     .faq details { border-bottom: 1px solid var(--line); }
     .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
     .faq summary::-webkit-details-marker { display: none; }
-    .faq summary::after { content: ""; flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line-2); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b794ff' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center / 14px no-repeat; transition: transform .2s; }
+    .faq summary::after { content: ""; flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line-2); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393c5fd' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center / 14px no-repeat; transition: transform .2s; }
     .faq details[open] summary::after { transform: rotate(45deg); }
     .faq details p { margin: -6px 0 24px; color: var(--muted); font-size: 16px; max-width: 640px; }
-    .faq details p b { color: #d6d2e2; }
+    .faq details p b { color: #d3dae6; }
 
     /* final cta */
     .final { text-align: center; position: relative; overflow: hidden; isolation: isolate; }
@@ -194,7 +194,7 @@
     .final h2 { font-size: clamp(36px, 6vw, 72px); max-width: 860px; margin: 0 auto 18px; }
     .final > .wrap > p { color: var(--muted); font-size: 18px; margin: 0 0 36px; }
     .reqs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; margin-top: 34px; font-size: 14px; color: var(--muted); }
-    .reqs span::before { content: "✓"; color: #b794ff; margin-right: 7px; font-weight: 800; }
+    .reqs span::before { content: "✓"; color: #93c5fd; margin-right: 7px; font-weight: 800; }
     .note { max-width: 620px; margin: 26px auto 0; font-size: 13.5px; color: var(--dim); }
     .note b { color: var(--muted); font-weight: 600; }
 
@@ -248,7 +248,7 @@
   <header>
     <div class="wrap nav">
       <a class="logo" href="#">
-        <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><path fill="#8b5cf6" d="M10 10c0-2.2 1.8-4 4-4h24c12.5 0 20 6.8 20 17.5 0 7.6-4.1 13.1-11.2 15.6L59 58H42.5L32.2 41.5H27L22.5 58H10V10zm17 8v18l16.5-9L27 18z" /></svg>
+        <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><path fill="#3b82f6" d="M10 10c0-2.2 1.8-4 4-4h24c12.5 0 20 6.8 20 17.5 0 7.6-4.1 13.1-11.2 15.6L59 58H42.5L32.2 41.5H27L22.5 58H10V10zm17 8v18l16.5-9L27 18z" /></svg>
         Rovekt
       </a>
       <nav class="nav-links">
@@ -282,7 +282,7 @@
         <div class="stage" aria-hidden="true">
           <div class="app">
             <div class="side">
-              <div class="brandrow"><svg viewBox="0 0 64 64" width="18" height="18"><path fill="#8b5cf6" d="M10 10c0-2.2 1.8-4 4-4h24c12.5 0 20 6.8 20 17.5 0 7.6-4.1 13.1-11.2 15.6L59 58H42.5L32.2 41.5H27L22.5 58H10V10zm17 8v18l16.5-9L27 18z" /></svg>Rovekt</div>
+              <div class="brandrow"><svg viewBox="0 0 64 64" width="18" height="18"><path fill="#3b82f6" d="M10 10c0-2.2 1.8-4 4-4h24c12.5 0 20 6.8 20 17.5 0 7.6-4.1 13.1-11.2 15.6L59 58H42.5L32.2 41.5H27L22.5 58H10V10zm17 8v18l16.5-9L27 18z" /></svg>Rovekt</div>
               <a class="on"><i></i>Live</a>
               <a><i></i>Library</a>
               <a><i></i>Scheduled</a>
@@ -292,11 +292,11 @@
             <div class="main">
               <div class="main-top"><h4>Clips from tonight</h4><span class="live">LIVE</span><span class="sub">2h 14m · 12 clips</span></div>
               <div class="clips">
-                <div class="clip new" style="--a:#3b1d6e;--b:#0f172a"><div class="cam"></div><div class="cap"></div><span class="score">9.4</span></div>
-                <div class="clip" style="--a:#7c2d12;--b:#1e1b4b"><div class="cam"></div><div class="cap"></div><span class="score">9.1</span></div>
-                <div class="clip" style="--a:#134e4a;--b:#1e1b2e"><div class="cam"></div><div class="cap"></div><span class="score">8.8</span></div>
-                <div class="clip" style="--a:#581c87;--b:#111827"><div class="cam"></div><div class="cap"></div><span class="score">8.6</span></div>
-                <div class="clip" style="--a:#1e3a8a;--b:#18122b"><div class="cam"></div><div class="cap"></div><span class="score">8.3</span></div>
+                <div class="clip new" style="--a:#1e3a8a;--b:#0f172a"><div class="cam"></div><div class="cap"></div><span class="score">9.4</span></div>
+                <div class="clip" style="--a:#7c2d12;--b:#0f1e3d"><div class="cam"></div><div class="cap"></div><span class="score">9.1</span></div>
+                <div class="clip" style="--a:#134e4a;--b:#101a2a"><div class="cam"></div><div class="cap"></div><span class="score">8.8</span></div>
+                <div class="clip" style="--a:#0e4a6e;--b:#111827"><div class="cam"></div><div class="cap"></div><span class="score">8.6</span></div>
+                <div class="clip" style="--a:#1e3a8a;--b:#0c1428"><div class="cam"></div><div class="cap"></div><span class="score">8.3</span></div>
               </div>
             </div>
           </div>
@@ -359,7 +359,7 @@
           </ul>
           <a class="link" href="#faq">How the rating works →</a>
         </div>
-        <div class="visual" style="--g:linear-gradient(120deg,#22c55e,#4f9dff)" aria-hidden="true">
+        <div class="visual" style="--g:linear-gradient(120deg,#22c55e,#22d3ee)" aria-hidden="true">
           <div class="react">
             <div class="facecam"><div class="face"></div><div class="box"></div></div>
             <div class="signals">
@@ -384,7 +384,7 @@
           </ul>
           <a class="link dl-link" href="https://github.com/chizTheDeveloper/rovekt-releases/releases/latest/download/Rovekt-Setup.exe">Try it free →</a>
         </div>
-        <div class="visual" style="--g:linear-gradient(120deg,#e649a6,#9b6bff)" aria-hidden="true">
+        <div class="visual" style="--g:linear-gradient(120deg,#06b6d4,#60a5fa)" aria-hidden="true">
           <div class="phones">
             <div class="phone side-p"><div class="top"></div><div class="bottom"><span class="word">no</span><span class="word y">way</span><span class="title"></span></div></div>
             <div class="phone"><div class="top"></div><div class="bottom"><span class="word">did that</span><span class="word y">just happen</span><span class="title"></span></div></div>
@@ -405,12 +405,12 @@
           </ul>
           <a class="link" href="#download">Get Rovekt →</a>
         </div>
-        <div class="visual" style="--g:linear-gradient(120deg,#ff0033,#9b6bff)" aria-hidden="true">
+        <div class="visual" style="--g:linear-gradient(120deg,#ff0033,#60a5fa)" aria-hidden="true">
           <div class="library">
-            <div class="lib-row"><span class="th" style="--a:#3b1d6e;--b:#0f172a"></span><div><b>The clutch nobody expected</b><small>0:34 · tonight</small></div><span class="post">Post</span></div>
-            <div class="lib-row"><span class="th" style="--a:#7c2d12;--b:#1e1b4b"></span><div><b>Chat called it before I did</b><small>0:41 · tonight</small></div><span class="post sch">Fri 6 PM</span></div>
-            <div class="lib-row"><span class="th" style="--a:#134e4a;--b:#1e1b2e"></span><div><b>One HP and a dream</b><small>0:28 · yesterday</small></div><span class="post done">Posted</span></div>
-            <div class="lib-row"><span class="th" style="--a:#581c87;--b:#111827"></span><div><b>I was not ready for that</b><small>0:22 · yesterday</small></div><span class="post sch">Sat 2 PM</span></div>
+            <div class="lib-row"><span class="th" style="--a:#1e3a8a;--b:#0f172a"></span><div><b>The clutch nobody expected</b><small>0:34 · tonight</small></div><span class="post">Post</span></div>
+            <div class="lib-row"><span class="th" style="--a:#7c2d12;--b:#0f1e3d"></span><div><b>Chat called it before I did</b><small>0:41 · tonight</small></div><span class="post sch">Fri 6 PM</span></div>
+            <div class="lib-row"><span class="th" style="--a:#134e4a;--b:#101a2a"></span><div><b>One HP and a dream</b><small>0:28 · yesterday</small></div><span class="post done">Posted</span></div>
+            <div class="lib-row"><span class="th" style="--a:#0e4a6e;--b:#111827"></span><div><b>I was not ready for that</b><small>0:22 · yesterday</small></div><span class="post sch">Sat 2 PM</span></div>
           </div>
         </div>
       </div>
@@ -485,7 +485,7 @@
       <div class="foot-grid">
         <div>
           <a class="logo" href="#">
-            <svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><path fill="#8b5cf6" d="M10 10c0-2.2 1.8-4 4-4h24c12.5 0 20 6.8 20 17.5 0 7.6-4.1 13.1-11.2 15.6L59 58H42.5L32.2 41.5H27L22.5 58H10V10zm17 8v18l16.5-9L27 18z" /></svg>
+            <svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><path fill="#3b82f6" d="M10 10c0-2.2 1.8-4 4-4h24c12.5 0 20 6.8 20 17.5 0 7.6-4.1 13.1-11.2 15.6L59 58H42.5L32.2 41.5H27L22.5 58H10V10zm17 8v18l16.5-9L27 18z" /></svg>
             Rovekt
           </a>
           <p>Auto-clips your stream into vertical Shorts, ready to post.</p>
