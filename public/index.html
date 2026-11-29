@@ -5304,7 +5304,16 @@
     .yt-ch img[src=""] { visibility: hidden; }
     .yt-ch > div { display: flex; flex-direction: column; gap: 2px; }
     .yt-ch > div > span { font-size: 12.5px; color: var(--muted); }
-    .lx-acts .lx-yt { width: 40px; padding: 0; justify-content: center; margin-left: auto; }
+    .lx-acts .lx-yt { width: 38px; padding: 0; justify-content: center; margin-left: auto; }
+    /* icon buttons keep their size; on a narrow card Download becomes an icon instead of squeezing them */
+    .lx-acts .lx-yt, .lx-acts .lx-more, .lx-acts .lx-dl { flex: none; }
+    .lx-acts .lx-more { width: 38px; padding: 0; justify-content: center; }
+    .lx-acts { gap: 8px; }
+    .lx-card { container-type: inline-size; }
+    @container (max-width: 330px) {
+      .lx-acts .dl-txt { display: none; }
+      .lx-acts .lx-dl { width: 38px; padding: 0; justify-content: center; }
+    }
     .lx-acts .lx-yt svg { width: 20px; height: 20px; }
     .lx-acts .lx-yt + .lx-more { margin-left: 0; }
     .lx-posted { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); }
@@ -7900,7 +7909,7 @@
             ${c.youtube ? libPostedHtml(c.youtube) : ''}
             <div class="lx-acts">
               ${c.file ? `<button class="btn primary" type="button" data-edit="${k}">${LIB_ICO.edit} Edit</button>` : ''}
-              ${c.videoUrl ? `<a class="btn" href="${c.videoUrl}?download">${LIB_ICO.dl} Download</a>` : ''}
+              ${c.videoUrl ? `<a class="btn lx-dl" href="${c.videoUrl}?download" title="Download MP4">${LIB_ICO.dl}<span class="dl-txt"> Download</span></a>` : ''}
               ${c.file ? `<button class="btn lx-yt" type="button" data-yt="${k}" title="${c.youtube ? 'Post to YouTube again' : 'Post to YouTube'}">${YT_ICO}</button>` : ''}
               <button class="btn lx-more" type="button" data-menu="${k}" title="More">⋯</button>
             </div>
