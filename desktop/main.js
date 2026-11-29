@@ -141,7 +141,7 @@ function setSplash(text) {
 
 function createSplash() {
   splash = new BrowserWindow({
-    width: 440, height: 300, frame: false, resizable: false, show: false, backgroundColor: '#0b0a10', icon: path.join(__dirname, 'build', 'icon.png'),
+    width: 440, height: 300, frame: false, resizable: false, show: false, backgroundColor: '#0a0d14', icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { sandbox: true, contextIsolation: true },
   });
   splash.loadFile(path.join(__dirname, 'splash.html'));
@@ -156,7 +156,7 @@ function createWindow() {
   const s = readState().bounds;
   win = new BrowserWindow({
     width: s?.width || 1440, height: s?.height || 900, x: s?.x, y: s?.y, minWidth: 960, minHeight: 640,
-    show: false, title: 'Rovekt', backgroundColor: '#0b0a10', icon: path.join(__dirname, 'build', 'icon.png'),
+    show: false, title: 'Rovekt', backgroundColor: '#0a0d14', icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
   });
   if (readState().maximized) win.maximize();
