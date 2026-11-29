@@ -7,8 +7,8 @@
  *   stage/assets/models/         face models, copied into the user's data folder on first run
  *   stage/bin/ffmpeg.exe, ffprobe.exe
  *   stage/firebase.config.json   accounts (public web config)
- *   stage/youtube.client.json    YouTube OAuth client, from the repo's .env (Google treats a Desktop app client's
- *                                secret as not confidential; it can't act without the user's own sign-in)
+ *   stage/youtube.client.json    YouTube OAuth client ID + token broker URL. No secret: it stays in Secret Manager,
+ *                                used only by the broker function (functions/index.js)
  *   stage/python-requirements.txt
  *
  * Paths are relative to this file's folder, so it runs the same from any working directory.
@@ -21,6 +21,8 @@ const repo = path.join(desktop, '..');
 const stage = path.join(desktop, 'stage');
 const from = (...p) => path.join(repo, ...p);
 const to = (...p) => path.join(stage, ...p);
+/** Firebase function holding the YouTube client secret (functions/index.js) */
+const YOUTUBE_TOKEN_BROKER = 'https://us-central1-rovekt-app-7429.cloudfunctions.net/youtubeToken';
 
 function copy(src, dest) {
   if (!fs.existsSync(src)) throw new Error(`Missing ${path.relative(repo, src)}`);
@@ -67,14 +69,15 @@ function readEnv(file) {
   copy(from('node_modules', 'ffmpeg-static', 'ffmpeg.exe'), to('bin', 'ffmpeg.exe'));
   copy(from('node_modules', 'ffprobe-static', 'bin', 'win32', 'x64', 'ffprobe.exe'), to('bin', 'ffprobe.exe'));
 
-  // 4. accounts + YouTube client
+  // 4. accounts + YouTube client ID (public). The secret never ships: token calls go through the broker function.
   copy(from('firebase.config.json'), to('firebase.config.json'));
   const env = readEnv(from('.env'));
-  if (env.YOUTUBE_CLIENT_ID && env.YOUTUBE_CLIENT_SECRET) {
-    fs.writeFileSync(to('youtube.client.json'), JSON.stringify({ installed: { client_id: env.YOUTUBE_CLIENT_ID, client_secret: env.YOUTUBE_CLIENT_SECRET } }));
+  if (env.YOUTUBE_CLIENT_ID) {
+    fs.writeFileSync(to('youtube.client.json'), JSON.stringify({ client_id: env.YOUTUBE_CLIENT_ID, token_broker: YOUTUBE_TOKEN_BROKER }));
   } else {
-    console.warn('! No YOUTUBE_CLIENT_ID/SECRET in .env: this build can\'t post to YouTube.');
+    console.warn('! No YOUTUBE_CLIENT_ID in .env: this build cannot post to YouTube.');
   }
+  if (env.YOUTUBE_CLIENT_SECRET && fs.readFileSync(to('youtube.client.json'), 'utf8').includes(env.YOUTUBE_CLIENT_SECRET)) throw new Error('The YouTube secret ended up in the build. Stopping.');
 
   const mb = (f) => (fs.statSync(f).size / 1048576).toFixed(1);
   console.log(`Staged desktop/stage (server ${mb(to('server', 'server.mjs'))} MB, ffmpeg ${mb(to('bin', 'ffmpeg.exe'))} MB, ffprobe ${mb(to('bin', 'ffprobe.exe'))} MB)`);

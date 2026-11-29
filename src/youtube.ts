@@ -20,7 +20,10 @@ export type Privacy = 'public' | 'unlisted' | 'private';
 
 interface Client {
   id: string;
-  secret: string;
+  /** set in a developer setup (.env); the installed app has none and uses `broker` instead */
+  secret?: string;
+  /** Rovekt's token broker (Firebase function holding the secret): the installer never contains the secret */
+  broker?: string;
 }
 export interface YouTubeChannel {
   id: string;
@@ -62,12 +65,15 @@ export function readEnvFile(file = ENV_FILE): Record<string, string> {
 /**
  * OAuth client: YOUTUBE_CLIENT_ID + YOUTUBE_CLIENT_SECRET from .env (or the real environment), else
  * youtube.client.json (the Desktop app JSON downloaded from Google Cloud). null = YouTube posting not set up yet.
+ * The installed app gets YOUTUBE_CLIENT_ID + YOUTUBE_TOKEN_BROKER instead: the secret stays on Rovekt's server.
  */
 export function youtubeClient(): Client | null {
   const env = { ...readEnvFile(), ...process.env };
   const id = (env.YOUTUBE_CLIENT_ID || '').trim();
   const secret = (env.YOUTUBE_CLIENT_SECRET || '').trim();
+  const broker = (env.YOUTUBE_TOKEN_BROKER || '').trim();
   if (id && secret) return { id, secret };
+  if (id && /^https:\/\//.test(broker)) return { id, broker };
   try {
     const raw = JSON.parse(fs.readFileSync(CLIENT_FILE, 'utf8')) as Record<string, any>;
     const c = raw.installed ?? raw.web ?? raw;
@@ -128,12 +134,21 @@ export function connectUrl(uid: string, redirectUri: string): string {
   return `https://accounts.google.com/o/oauth2/v2/auth?${q}`;
 }
 
-async function tokenRequest(params: Record<string, string>): Promise<{ access_token: string; expires_in: number; refresh_token?: string }> {
-  const res = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams(params),
-  });
+/** Token call to Google: directly with the secret, or through the broker, which adds the secret on its side. */
+async function tokenRequest(client: Client, params: Record<string, string>): Promise<{ access_token: string; expires_in: number; refresh_token?: string }> {
+  const res = client.secret
+    ? await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ ...params, client_id: client.id, client_secret: client.secret }),
+      })
+    : await fetch(client.broker!, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(params),
+      }).catch(() => {
+        throw new Error('Could not reach Rovekt to finish YouTube sign-in. Check your internet connection');
+      });
   const body = (await res.json().catch(() => ({}))) as Record<string, any>;
   if (!res.ok) throw new Error(`Google sign-in failed: ${body.error_description || body.error || `HTTP ${res.status}`}`);
   return body as { access_token: string; expires_in: number; refresh_token?: string };
@@ -146,7 +161,7 @@ export async function finishConnect(state: string, code: string): Promise<YouTub
   if (!p) throw new Error('This sign-in link expired or was already used. Click Connect YouTube again.');
   const client = youtubeClient();
   if (!client) throw new Error('youtube.client.json is missing.');
-  const t = await tokenRequest({ code, client_id: client.id, client_secret: client.secret, redirect_uri: p.redirectUri, grant_type: 'authorization_code', code_verifier: p.verifier });
+  const t = await tokenRequest(client, { code, redirect_uri: p.redirectUri, grant_type: 'authorization_code', code_verifier: p.verifier });
   if (!t.refresh_token) throw new Error('Google did not grant offline access. Remove Rovekt under myaccount.google.com → Security → Third-party access, then connect again.');
   const stored: Stored = { refreshToken: t.refresh_token, accessToken: t.access_token, expiresAt: Date.now() + (t.expires_in - 60) * 1000, connectedAt: new Date().toISOString() };
   stored.channel = await myChannel(t.access_token);
@@ -169,7 +184,7 @@ async function accessToken(uid: string): Promise<string> {
   if (s.accessToken && s.expiresAt && Date.now() < s.expiresAt) return s.accessToken;
   const client = youtubeClient();
   if (!client) throw new Error('youtube.client.json is missing.');
-  const t = await tokenRequest({ refresh_token: s.refreshToken, client_id: client.id, client_secret: client.secret, grant_type: 'refresh_token' }).catch((err) => {
+  const t = await tokenRequest(client, { refresh_token: s.refreshToken, grant_type: 'refresh_token' }).catch((err) => {
     throw new Error(`${(err as Error).message}. Reconnect YouTube in Settings → Delivery.`);
   });
   writeStored(uid, { ...s, accessToken: t.access_token, expiresAt: Date.now() + (t.expires_in - 60) * 1000 });

@@ -80,8 +80,9 @@ function prepareData() {
 
 function youtubeClientEnv() {
   try {
-    const c = JSON.parse(fs.readFileSync(path.join(RES, 'youtube.client.json'), 'utf8')).installed;
-    return c?.client_id && c?.client_secret ? { YOUTUBE_CLIENT_ID: c.client_id, YOUTUBE_CLIENT_SECRET: c.client_secret } : {};
+    // client ID + token broker only; the secret stays on Rovekt's server (functions/index.js)
+    const c = JSON.parse(fs.readFileSync(path.join(RES, 'youtube.client.json'), 'utf8'));
+    return c?.client_id && c?.token_broker ? { YOUTUBE_CLIENT_ID: c.client_id, YOUTUBE_TOKEN_BROKER: c.token_broker } : {};
   } catch { return {}; }
 }
 
@@ -98,6 +99,7 @@ function startServer(python) {
     PYTHONUTF8: '1',
     PYTHONNOUSERSITE: '1',
     ...youtubeClientEnv(),
+    YOUTUBE_CLIENT_SECRET: '', // never from the user's environment either
   };
   if (python) {
     env.PYTHON = python;
