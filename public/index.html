@@ -6312,8 +6312,8 @@
                       <p class="yt-txt">YouTube posting needs a one-time Google setup on this PC. In the <b>Google Cloud console</b> for your Rovekt project:</p>
                       <ol class="ac-steps">
                         <li><b>APIs &amp; Services → OAuth consent screen:</b> app name <b>Rovekt</b>, user type <b>External</b>, and add your own Google account under <b>Test users</b>.</li>
-                        <li><b>Credentials → Create credentials → OAuth client ID → Desktop app</b>, then <b>Download JSON</b>.</li>
-                        <li>Save that file as:<div class="sx-static mono ac-path" id="ytClientPath">youtube.client.json</div></li>
+                        <li><b>Google Auth Platform → Clients → Create client → Desktop app</b>.</li>
+                        <li>Paste its <b>Client ID</b> and <b>Client secret</b> into the <span class="mono">.env</span> file in the Rovekt folder (<span class="mono">YOUTUBE_CLIENT_ID=</span> and <span class="mono">YOUTUBE_CLIENT_SECRET=</span>), or save the downloaded JSON as:<div class="sx-static mono ac-path" id="ytClientPath">youtube.client.json</div></li>
                       </ol>
                       <div class="ac-acts"><button class="btn primary" id="ytCheck" type="button">Check again</button><span class="dim" id="ytCheckMsg"></span></div>
                     </div>
@@ -8762,7 +8762,7 @@
     $('ytCheck').addEventListener('click', async () => {
       $('ytCheckMsg').textContent = 'Checking…';
       const s = await ytRefresh();
-      $('ytCheckMsg').textContent = s.configured ? '' : 'No valid youtube.client.json yet. It must be the Desktop app JSON downloaded from Credentials.';
+      $('ytCheckMsg').textContent = s.configured ? '' : 'Not found yet. Fill in YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET in .env (then save the file), or add youtube.client.json.';
     });
     // Settings → Delivery shows the current state whenever Settings opens
     $('sxNav').addEventListener('click', (e) => { if (e.target.closest('[data-sx="delivery"]')) ytRefresh(); });

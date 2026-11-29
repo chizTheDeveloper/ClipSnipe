@@ -36,3 +36,18 @@ test('posting a clip counts as feedback; the latest action wins', () => {
   assert.equal(lastAction({ downloaded: '2026-11-28T10:00:00Z' }), 'downloaded');
   assert.equal(lastAction({}), undefined);
 });
+
+test('.env values are read the way people paste them', async () => {
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const { readEnvFile } = await import('../src/youtube.ts');
+  const f = path.join(os.tmpdir(), `rovekt-env-${process.pid}.env`);
+  fs.writeFileSync(f, '# comment\r\nYOUTUBE_CLIENT_ID=123-abc.apps.googleusercontent.com\r\nYOUTUBE_CLIENT_SECRET = "GOCSPX-x y"\nexport OTHER=1 # note\nBROKEN LINE\n');
+  const v = readEnvFile(f);
+  fs.rmSync(f);
+  assert.equal(v.YOUTUBE_CLIENT_ID, '123-abc.apps.googleusercontent.com');
+  assert.equal(v.YOUTUBE_CLIENT_SECRET, 'GOCSPX-x y');
+  assert.equal(v.OTHER, '1');
+  assert.equal(Object.keys(v).length, 3);
+});

@@ -26,3 +26,4 @@ clipsnipe.config.json
 # YouTube OAuth client (Google Cloud → Credentials → Desktop app JSON)
 youtube.client.json
 client_secret_*.json
+!.env.example

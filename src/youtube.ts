@@ -35,8 +35,39 @@ interface Stored {
   connectedAt: string;
 }
 
-/** OAuth client from youtube.client.json, or null when YouTube posting isn't set up yet. */
+const ENV_FILE = path.resolve('.env');
+
+/** KEY=value pairs from .env (re-read when it changes, so pasting the ID and secret needs no restart). */
+let envCache: { mtimeMs: number; vars: Record<string, string> } | null = null;
+export function readEnvFile(file = ENV_FILE): Record<string, string> {
+  try {
+    const st = fs.statSync(file);
+    if (envCache && envCache.mtimeMs === st.mtimeMs && file === ENV_FILE) return envCache.vars;
+    const vars: Record<string, string> = {};
+    for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+      const m = /^\s*(?:export\s+)?([A-Za-z_][\w.]*)\s*=\s*(.*?)\s*$/.exec(line);
+      if (!m || line.trim().startsWith('#')) continue;
+      let v = m[2];
+      if (/^(["']).*\1$/.test(v)) v = v.slice(1, -1);
+      else v = v.replace(/\s+#.*$/, '');
+      vars[m[1]] = v;
+    }
+    if (file === ENV_FILE) envCache = { mtimeMs: st.mtimeMs, vars };
+    return vars;
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * OAuth client: YOUTUBE_CLIENT_ID + YOUTUBE_CLIENT_SECRET from .env (or the real environment), else
+ * youtube.client.json (the Desktop app JSON downloaded from Google Cloud). null = YouTube posting not set up yet.
+ */
 export function youtubeClient(): Client | null {
+  const env = { ...readEnvFile(), ...process.env };
+  const id = (env.YOUTUBE_CLIENT_ID || '').trim();
+  const secret = (env.YOUTUBE_CLIENT_SECRET || '').trim();
+  if (id && secret) return { id, secret };
   try {
     const raw = JSON.parse(fs.readFileSync(CLIENT_FILE, 'utf8')) as Record<string, any>;
     const c = raw.installed ?? raw.web ?? raw;
