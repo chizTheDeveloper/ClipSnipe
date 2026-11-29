@@ -1,7 +1,7 @@
 {
   "name": "rovekt-desktop",
   "productName": "Rovekt",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Rovekt for Windows: auto-clips your streams into vertical shorts.",
   "main": "main.js",
