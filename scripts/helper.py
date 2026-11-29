@@ -11,8 +11,11 @@ Install:  python -m pip install -r requirements.txt
 All output is JSON on stdout.
 """
 import json
+import os
 import sys
 
+# the app passes its writable assets folder (installed app: %APPDATA%/Rovekt/data/assets)
+ASSETS_DIR = os.environ.get("CLIPSNIPE_ASSETS") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
 
 def cmd_check():
     out = {"whisper": False, "opencv": False, "face": False}
@@ -87,7 +90,7 @@ def yunet_model_path():
     """OpenCV's YuNet face model (~230 KB), fetched once into assets/models. None if unavailable."""
     import os
 
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "models", "face_detection_yunet_2023mar.onnx")
+    path = os.path.join(ASSETS_DIR, "models", "face_detection_yunet_2023mar.onnx")
     if os.path.exists(path) and os.path.getsize(path) > 100_000:
         return path
     try:
@@ -170,7 +173,7 @@ def face_landmarker_path():
     """MediaPipe's Face Landmarker bundle (~3.7 MB), fetched once into assets/models. None if unavailable."""
     import os
 
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "models", "face_landmarker.task")
+    path = os.path.join(ASSETS_DIR, "models", "face_landmarker.task")
     if os.path.exists(path) and os.path.getsize(path) > 1_000_000:
         return path
     try:

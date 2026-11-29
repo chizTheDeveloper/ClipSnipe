@@ -1,0 +1,7 @@
+{
+  "hosting": {
+    "public": "site",
+    "cleanUrls": true,
+    "headers": [{ "source": "**/*.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }]
+  }
+}

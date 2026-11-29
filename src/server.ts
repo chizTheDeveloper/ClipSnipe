@@ -35,7 +35,7 @@ import { getChannelClips, getClipDownload, getRecentVods, parseTwitchInput } fro
 import { DEFAULT_MIN_RATING, autoDeleteLibrary, rateSavedClip } from './rating.ts';
 import { labelKey, readLabels, recordFeedback, setLabel } from './labels.ts';
 import { cleanPost, connectUrl, disconnect as disconnectYouTube, finishConnect, postVideo, youtubeClientPath, youtubeStatus } from './youtube.ts';
-import { authEnabled, clearSessionCookieHeader, cookieFrom, createSession, firebaseConfig, firebaseConfigPath, isPublicRoute, readSession, sessionCookieHeader, verifyIdToken } from './auth.ts';
+import { DesktopHandoff, authEnabled, clearSessionCookieHeader, cookieFrom, createSession, firebaseConfig, firebaseConfigPath, isPublicRoute, readSession, sessionCookieHeader, verifyIdToken } from './auth.ts';
 import {
   type AssetKind,
   type EnhanceSpec,
@@ -570,6 +570,8 @@ async function serveMedia(req: http.IncomingMessage, res: http.ServerResponse, o
   await serveFile(req, res, filePath, download, cacheable);
 }
 
+const desktopHandoff = new DesktopHandoff();
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', `http://${HOST}:${PORT}`);
@@ -609,6 +611,25 @@ const server = http.createServer(async (req, res) => {
       } catch (err) {
         return json(res, 401, { error: `Sign-in could not be verified: ${(err as Error).message}` });
       }
+    }
+    // desktop app: Google sign-in happens in the user's browser, then the app window picks up the session
+    if (pathname === '/api/auth/desktop/start' && req.method === 'POST') {
+      if (!authEnabled()) return json(res, 400, { error: 'Accounts are not set up.' });
+      return json(res, 200, { code: desktopHandoff.start() });
+    }
+    if (pathname === '/api/auth/desktop/approve' && req.method === 'POST') {
+      if (!user) return json(res, 401, { error: 'Please sign in.' });
+      const body = await readJsonBody<{ code?: string }>(req);
+      if (!desktopHandoff.approve(String(body.code || ''), user)) return json(res, 410, { error: 'This sign-in link has expired. Click “Continue with Google” in Rovekt again.' });
+      return json(res, 200, { ok: true });
+    }
+    if (pathname === '/api/auth/desktop/claim' && req.method === 'POST') {
+      const body = await readJsonBody<{ code?: string }>(req);
+      const r = desktopHandoff.claim(String(body.code || ''));
+      if (r === 'pending') return json(res, 202, { pending: true });
+      if (r === 'expired') return json(res, 410, { error: 'Sign-in timed out. Try again.' });
+      res.setHeader('Set-Cookie', sessionCookieHeader(r.value, r.maxAgeSec));
+      return json(res, 200, { ok: true });
     }
     if (pathname === '/api/auth/logout' && req.method === 'POST') {
       res.setHeader('Set-Cookie', clearSessionCookieHeader);

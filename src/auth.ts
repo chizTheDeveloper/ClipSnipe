@@ -172,5 +172,47 @@ export const clearSessionCookieHeader = `${SESSION_COOKIE}=; Path=/; HttpOnly; S
 /** Routes reachable without signing in: the page itself and the sign-in handshake. */
 export function isPublicRoute(method: string, pathname: string): boolean {
   if (method === 'GET' && (pathname === '/' || pathname === '/favicon.ico')) return true;
+  if (method === 'POST' && (pathname === '/api/auth/desktop/start' || pathname === '/api/auth/desktop/claim')) return true;
   return pathname === '/api/auth/config' || pathname === '/api/auth/me' || pathname === '/api/auth/session' || pathname === '/api/auth/logout' || (method === 'GET' && pathname === '/api/youtube/callback');
+}
+
+/**
+ * Google sign-in for the desktop app. Google refuses to sign in inside an app's own window, so the app opens the
+ * user's normal browser at this local server with a one-time code. The user signs in there as usual, the browser
+ * approves the code with its session, and the app window claims the code to get a session of its own.
+ * Codes are 32 random bytes, single use, and expire after 10 minutes.
+ */
+export class DesktopHandoff {
+  private codes = new Map<string, { at: number; session?: { value: string; maxAgeSec: number } }>();
+  constructor(private ttlMs = 10 * 60_000) {}
+
+  start(nowMs = Date.now()): string {
+    this.sweep(nowMs);
+    const code = crypto.randomBytes(32).toString('base64url');
+    this.codes.set(code, { at: nowMs });
+    return code;
+  }
+
+  /** The signed-in browser hands its user to the waiting app. false = unknown, expired or already used code. */
+  approve(code: string, user: SessionUser, nowMs = Date.now()): boolean {
+    this.sweep(nowMs);
+    const c = this.codes.get(code);
+    if (!c || c.session) return false;
+    c.session = createSession(user, nowMs);
+    return true;
+  }
+
+  /** 'pending' until the browser approves, then the session once (the code is gone after); 'expired' for unknown codes. */
+  claim(code: string, nowMs = Date.now()): { value: string; maxAgeSec: number } | 'pending' | 'expired' {
+    this.sweep(nowMs);
+    const c = this.codes.get(code);
+    if (!c) return 'expired';
+    if (!c.session) return 'pending';
+    this.codes.delete(code);
+    return c.session;
+  }
+
+  private sweep(nowMs: number): void {
+    for (const [k, v] of this.codes) if (nowMs - v.at > this.ttlMs) this.codes.delete(k);
+  }
 }

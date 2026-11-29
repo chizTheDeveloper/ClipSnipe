@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { createSession, cookieFrom, isPublicRoute, readSession, verifyIdToken } from '../src/auth.ts';
+import { DesktopHandoff, createSession, cookieFrom, isPublicRoute, readSession, verifyIdToken } from '../src/auth.ts';
 
 const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
 const keys = { k1: publicKey.export({ type: 'spki', format: 'pem' }).toString() };
@@ -51,4 +51,24 @@ test('only the page and the sign-in handshake are public', () => {
   assert.ok(!isPublicRoute('GET', '/api/clips'));
   assert.ok(!isPublicRoute('GET', '/media/a/b/c.mp4'));
   assert.ok(!isPublicRoute('POST', '/api/config'));
+});
+
+test('desktop sign-in handoff: browser approves once, app claims once, codes expire', () => {
+  const h = new DesktopHandoff(60_000);
+  const user = { uid: 'u1', email: 'a@b.c', name: 'A', emailVerified: true, provider: 'google.com' };
+  const code = h.start(0);
+  assert.ok(code.length >= 40);
+  assert.equal(h.claim(code, 1000), 'pending');
+  assert.equal(h.claim('nope', 1000), 'expired');
+  assert.equal(h.approve('nope', user, 1000), false);
+  assert.ok(h.approve(code, user, 2000));
+  assert.equal(h.approve(code, user, 2500), false); // can't be re-pointed at another account
+  const s = h.claim(code, 3000);
+  assert.ok(typeof s === 'object');
+  assert.equal(readSession(s.value, 3000)?.uid, 'u1');
+  assert.equal(h.claim(code, 3500), 'expired'); // single use
+  const late = h.start(0);
+  assert.equal(h.approve(late, user, 61_000), false);
+  assert.ok(isPublicRoute('POST', '/api/auth/desktop/claim'));
+  assert.ok(!isPublicRoute('POST', '/api/auth/desktop/approve'));
 });

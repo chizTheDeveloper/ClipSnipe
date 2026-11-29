@@ -8754,7 +8754,7 @@
       try {
         const { url } = await api('/api/youtube/connect', { method: 'POST' });
         const w = window.open(url, 'rovekt-youtube', 'width=520,height=700');
-        if (!w) location.href = url;
+        if (!w && !window.rovektDesktop) location.href = url;
         // the sign-in tab tells us when it's done; poll too in case Google cut the link between the windows
         const until = Date.now() + 5 * 60_000;
         const tick = async () => { if ((await ytRefresh()).connected) { toast(`YouTube connected: ${yt.channel?.title || 'your channel'}`); return; } if (Date.now() < until) setTimeout(tick, 2500); };
@@ -10410,6 +10410,7 @@
       });
       $('auGoogle').addEventListener('click', async () => {
         busy(true); say('');
+        if (window.rovektDesktop) return googleViaBrowser().catch(fail);
         try {
           const { auth, a } = await firebase();
           const { user } = await auth.signInWithPopup(a, new auth.GoogleAuthProvider());
@@ -10426,6 +10427,37 @@
           busy(false); say(`If ${email} has an account, a reset link is on its way.`, true);
         } catch (err) { fail(err); }
       });
+    }
+
+    // Desktop app: Google won't sign in inside an app window, so the user's browser does it and hands the session back
+    async function googleViaBrowser() {
+      const r = await fetch('/api/auth/desktop/start', { method: 'POST' });
+      const { code, error } = await r.json();
+      if (!r.ok) throw new Error(error || `HTTP ${r.status}`);
+      window.rovektDesktop.openExternal(`${location.origin}/?desktop-login=${encodeURIComponent(code)}`);
+      say('Finish signing in in your browser. Rovekt continues here on its own.', true);
+      const until = Date.now() + 10 * 60_000;
+      while (Date.now() < until) {
+        await new Promise((ok) => setTimeout(ok, 1500));
+        const c = await fetch('/api/auth/desktop/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+        if (c.status === 200) return location.reload();
+        if (c.status !== 202) throw new Error((await c.json().catch(() => ({}))).error || 'Sign-in timed out. Try again.');
+      }
+      throw new Error('Sign-in timed out. Try again.');
+    }
+    // Browser side of that: once signed in here, approve the app's code and say where to go next
+    const desktopCode = new URLSearchParams(location.search).get('desktop-login');
+    async function approveDesktop() {
+      const r = await fetch('/api/auth/desktop/approve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: desktopCode }) });
+      const err = r.ok ? '' : ((await r.json().catch(() => ({}))).error || `HTTP ${r.status}`);
+      const box = document.querySelector('#authGate .au-box');
+      box.querySelectorAll(':scope > :not(.au-brand)').forEach((n) => n.remove());
+      box.insertAdjacentHTML('beforeend', r.ok
+        ? '<h1>You’re signed in</h1><p class="au-sub">Go back to the Rovekt app, it has picked up your account. You can close this tab.</p>'
+        : '<h1>That didn’t work</h1><p class="au-sub"></p>');
+      if (!r.ok) box.querySelector('.au-sub').textContent = err;
+      $('authGate').hidden = false;
+      unlock();
     }
 
     function showAccount(user) {
@@ -10508,6 +10540,7 @@
       let me;
       try { me = await (await fetch('/api/auth/me')).json(); } catch { me = { enabled: false }; }
       if (!me.enabled) { showDevAccount(); return unlock(); } // developer build: no accounts configured
+      if (me.user && desktopCode) return approveDesktop();
       if (me.user) { showAccount(me.user); return unlock(); }
       // Firebase may still remember this browser (session cookie expired): renew silently, else ask to sign in
       try {
