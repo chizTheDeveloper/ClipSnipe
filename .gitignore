@@ -1,0 +1,24 @@
+# dependencies & caches
+node_modules/
+__pycache__/
+*.pyc
+
+# your videos, reference downloads and local backups (large, personal)
+clips/
+refs/
+.backup/
+*.log
+*.tmp
+
+# media you don't own the rights to, and models that download on first run
+assets/music/
+assets/sfx/
+assets/images/
+assets/models/
+assets/.builtin/
+
+# secrets & per-PC settings (copy the *.example.json files to recreate them)
+.rovekt/
+.env
+.env.*
+clipsnipe.config.json

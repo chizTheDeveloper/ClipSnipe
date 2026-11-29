@@ -1,0 +1,6 @@
+faster-whisper>=1.1.0
+opencv-python-headless>=4.10
+# facial-expression signal (optional; scripts/helper.py expressions)
+mediapipe>=0.10.14
+# edit-style reference Shorts (optional; scripts/edit-refs.ts)
+yt-dlp>=2025.1.1

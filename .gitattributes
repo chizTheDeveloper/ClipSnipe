@@ -1,0 +1,7 @@
+# One line-ending style for every editor (VS Code, Antigravity), so diffs show real changes only
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.mp3 binary
+*.mp4 binary
+*.onnx binary

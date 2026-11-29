@@ -1,0 +1,49 @@
+{
+  "defaults": {
+    "outDir": "clips",
+    "count": 5,
+    "targetLen": 30,
+    "minLen": 15,
+    "maxLen": 60,
+    "minScore": 0.25,
+    "minRating": 7,
+    "ratingFloor": 6,
+    "topPerHour": 3,
+    "layout": "auto",
+    "subtitles": "source",
+    "detectFacecam": false,
+    "encoder": "auto",
+    "concurrency": 2
+  },
+  "watch": {
+    "everyMin": 15,
+    "backlog": 1,
+    "cooldownMin": 20,
+    "retentionDays": 14
+  },
+  "hooks": {
+    "webhookUrl": "",
+    "discordWebhookUrl": "",
+    "onClipCommand": ""
+  },
+  "channels": [
+    {
+      "login": "xqc",
+      "layout": "split",
+      "cam": { "x": 0.12, "y": 0.8, "w": 0.25 },
+      "skipGames": ["Just Chatting"]
+    },
+    {
+      "login": "summit1g",
+      "layout": "split",
+      "cam": { "x": 0.88, "y": 0.82, "w": 0.22 },
+      "count": 4,
+      "minScore": 0.3
+    },
+    {
+      "login": "agent00",
+      "style": "viral",
+      "cam": { "x": 0.85, "y": 0.78, "w": 0.24 }
+    }
+  ]
+}

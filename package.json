@@ -1,0 +1,30 @@
+{
+  "name": "clipsnipe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Automated stream-to-vertical-shorts pipeline. Finds highlights from real signals (community clips, chat spikes, loudness), captions with Whisper, renders 9:16 MP4s.",
+  "type": "module",
+  "scripts": {
+    "app": "tsx src/server.ts",
+    "live": "tsx src/cli.ts live",
+    "clip": "tsx src/cli.ts run",
+    "watch": "tsx src/cli.ts watch",
+    "prune": "tsx src/cli.ts prune",
+    "init": "tsx src/cli.ts init",
+    "check": "tsx src/cli.ts check",
+    "setup:python": "python -m pip install -r requirements.txt",
+    "face:eval": "tsx scripts/face-eval.ts",
+    "refs": "tsx scripts/edit-refs.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "ffprobe-static": "^3.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

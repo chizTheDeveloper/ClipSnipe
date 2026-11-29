@@ -1,0 +1,6 @@
+{
+  "apiKey": "paste from Firebase console → Project settings → Your apps → Web app",
+  "authDomain": "your-project-id.firebaseapp.com",
+  "projectId": "your-project-id",
+  "appId": "1:000000000000:web:0000000000000000000000"
+}
