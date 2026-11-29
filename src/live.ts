@@ -41,6 +41,7 @@ import {
   gameIntensity,
   percentileOf,
   rateClip,
+  wordsSaidByStreamer,
   rateGameplay,
   startleFrom,
 } from './rating.ts';
@@ -1525,11 +1526,18 @@ export class LiveSession {
         this.pushLog(`Edit: ${cut >= 0.5 ? `cut ${cut.toFixed(1)}s of pauses` : 'no pauses cut'}${plan.freeze ? `, freeze-frame on the ${reaction?.kind}` : ''} → ${outDur.toFixed(1)}s`);
       }
       if (reaction) this.pushLog(`Reaction edit: ${reaction.kind} at ${reaction.atSec.toFixed(1)}s (punch-in${reaction.kind === 'scare' ? ' + shake' : ''})`);
+      // the streamer's jaw on the edited clip's timeline (same as the words), to tell their lines from NPC dialogue
+      const jaw = faceSamples
+        ? sliceSamples(faceSamples, offset, finalDur)
+          .filter((s) => s.bs)
+          .map((s) => ({ t: edited ? mapTime(plan, s.t) : s.t, v: s.bs!.jawOpen ?? 0 }))
+        : undefined;
       if (this.opts.titleFormat === 'shorts') {
         // "Agent00: "You F*cked Your Son" In GTA 6! 😱💀" — ready to paste as the Shorts title
         title = shortsTitle({
           streamer: this.streamInfo?.displayName || this.login,
-          words: textWords,
+          // only what the streamer said (mouth moving): a cutscene NPC line never becomes the title
+          words: wordsSaidByStreamer(textWords, jaw) ?? textWords,
           peakSec: peakOffsetSec,
           game,
           streamTitle: this.streamInfo?.title,
@@ -1559,12 +1567,6 @@ export class LiveSession {
         chat = { ...chat, reactors: 0, laughers: 0, shocked: 0, clipCalls: 0, lift: 0 };
         extraReasons.push(`chat ignored: alerts going off (${alertsDuring.kinds.join(', ')})`);
       }
-      // the streamer's jaw on the edited clip's timeline (same as the words), to tell their lines from NPC dialogue
-      const jaw = faceSamples
-        ? sliceSamples(faceSamples, offset, finalDur)
-          .filter((s) => s.bs)
-          .map((s) => ({ t: edited ? mapTime(plan, s.t) : s.t, v: s.bs!.jawOpen ?? 0 }))
-        : undefined;
       let viral = rateClip({
         jaw,
         chat,

@@ -368,6 +368,39 @@ export function tidyWhisperText(t: string): string {
 // A header must not end mid-thought
 const DANGLING_END = /\b(a|an|the|and|or|but|because|so|to|of|on|in|at|for|with|my|your|their|our|is|are|was|i|he|she|we|they|like|just|little|about|if|oh|well|um|uh|it's|that's|i'm|you're|we're|they're|he's|she's|there's|what's|it|that)$/i;
 const PERSON_RE = /\b(i|he|she|they|we|you|bro|my)\b/i;
+/** Words a quote can't start with: it began mid-sentence ("One what about this one", "Your ass down", "Of the car") */
+const DANGLING_START = /^(?:of|to|in|on|at|for|with|from|into|onto|about|than|one|down|up|out|off|over)\b/i;
+/** Tag words tacked onto the end of a line ("…car guy, yeah", "…now, huh", "…let's go bro") */
+const TRAILING_TAG = /(?:,?\s+(?:yeah|yea|huh|bro|bruh|man|dude|right|okay|ok|lol|yo|sir|girl|boy|guys))+$/i;
+/** Spoken lead-ins that only connect to what came before ("and then, oh wait", "but", "so") */
+const LEADING_JOIN = /^(?:(?:and|but|so|then|or|because|cause|'cause|plus|also),?\s+)+/i;
+
+/**
+ * Tidy a spoken line into a quote: collapse stutters ("I'm looking I'm looking" → "I'm looking",
+ * "what a bow what a bow" → "what a bow"), drop trailing tag words and leading conjunctions.
+ */
+export function tidyQuote(text: string): string {
+  let t = text.replace(/\s+/g, ' ').trim();
+  // repeated runs of 2–4 words ("I'm looking I'm looking"). Single repeated words ("ugly ugly") are usually Whisper
+  // garble, which the header picker rejects on its own
+  for (let n = 4; n >= 2; n--) {
+    const re = new RegExp(`\\b((?:[\\w'*]+[,!?.]?\\s+){${n - 1}}[\\w'*]+)[,!?.]?(?:\\s+\\1[,!?.]?)+(?=\\s|$)`, 'gi');
+    t = t.replace(re, '$1');
+  }
+  for (let i = 0; i < 3; i++) {
+    const before = t;
+    t = t.replace(/[,.;:]+$/, '').replace(TRAILING_TAG, '').replace(LEADING_JOIN, '').trim();
+    if (t === before) break;
+  }
+  return t;
+}
+
+/** A quote that would read as broken on its own: starts mid-sentence, or ends mid-thought. */
+export function isBrokenQuote(text: string): boolean {
+  const bare = text.replace(/[^a-z0-9'* ]+/gi, ' ').replace(/\s+/g, ' ').trim();
+  // "Are you f*cking" / "This is freaking": the word that mattered got cut off
+  return !bare || DANGLING_START.test(bare) || DANGLING_END.test(bare) || /\b(?:f\*?cking|freaking|frickin|fricking|really|very|so)$/i.test(bare);
+}
 const PROFANE_RE = /\b(fuck\w*|shit\w*|bitch\w*|damn|ass|asshole|dick|motherfuck\w*|n[i1]gg\w*|f[a@]g\w*|retard\w*)\b/gi;
 const FILLER_START = /^(?:(?:oh(?!,?\s+my\s+(?:god|gosh|lord)\b)|ok(?:ay)?|yo|yeah|yes|no|uh|um|like|so|and|but|then|dude|man|bro|boy|hey|alright|well|pretty much|see),?\s+)+/i;
 const LAUGH_RE = /^(?:(?:ha|he|lol|lmao|haha+)[\s!.,]*)+$/i;
@@ -438,9 +471,10 @@ export function bestSpokenHeader(words: Word[], peakSec?: number): { text: strin
     let text = base.replace(FILLER_START, '');
     const wordCount = (t: string) => t.split(/\s+/).filter((x) => /[a-z0-9]/i.test(x)).length;
     if (wordCount(text) < 3 && wordCount(base) >= 3) text = base;
-    text = cleanCatchyTitle(text, 200).replace(/[,.]+$/, '');
+    text = tidyQuote(cleanCatchyTitle(text, 200).replace(/[,.]+$/, ''));
     if (text.length > 36) continue; // never cut a quote mid-sentence
     if (DANGLING_END.test(text.replace(/[^a-z0-9' ]+$/i, ''))) continue;
+    if (DANGLING_START.test(text)) continue; // began mid-sentence ("One what about…", "Your ass down")
     if (/[\d%]\s*[?!]?$/.test(text)) continue; // "WHAT THE 1 %" — cut-off number
     const toks = text.split(/\s+/).filter((t) => /[a-z0-9]/i.test(t));
     if (toks.length < 2 || toks.length > 8) continue;
@@ -841,35 +875,57 @@ export function titleGame(game: string, streamTitle = ''): string | undefined {
  * "Agent00: "You F*cked Your Son" In GTA 6! 😭💀" from the clip's best spoken line (bestSpokenHeader).
  * Without a quotable line: "Agent00 Could Not Believe This In GTA 6! 😱💀".
  */
+/**
+ * Fit a quote into a Shorts title (≤42 chars so the whole title shows in the feed). Trims from the FRONT first, since
+ * the punchline is usually at the end ("Delivering, where's your f*cking Sahara uniform" → "Where's Your F*cking
+ * Sahara Uniform"), and only cuts the end at a clause break. Returns '' when no clean version fits.
+ */
+export function fitQuote(quote: string, max = 42): string {
+  const words = quote.split(/\s+/).filter(Boolean);
+  if (words.join(' ').length <= max) {
+    // ends mid-thought ("Oh my god, it's"): trim back to where the thought ended
+    while (words.length > 2 && !/,$/.test(words[words.length - 1]) && DANGLING_END.test(words[words.length - 1].replace(/[.!?]+$/, ''))) words.pop();
+    const t = tidyQuote(words.join(' '));
+    return isBrokenQuote(t) ? '' : t;
+  }
+  for (let drop = 1; drop <= 3 && words.length - drop >= 3; drop++) {
+    const t = tidyQuote(words.slice(drop).join(' '));
+    if (t.length <= max && !isBrokenQuote(t)) return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  // end at a clause break ("Holy sh*t, Jixie saved your life, …" → "Holy sh*t, Jixie saved your life")
+  for (let end = words.length - 1; end >= 3; end--) {
+    if (!/,$/.test(words[end - 1])) continue;
+    const t = tidyQuote(words.slice(0, end).join(' '));
+    // the speaker paused on a comma, so the clause is complete even if it ends on "well" / "it" ("…broke as well,")
+    if (t.length <= max && t.split(/\s+/).length >= 3 && !DANGLING_START.test(t)) return t;
+  }
+  return '';
+}
+
 export function shortsTitle(o: { streamer: string; words: Word[]; peakSec?: number; game?: string; streamTitle?: string; reaction?: string }): string {
   const emoji = REACTION_EMOJI[o.reaction ?? ''] ?? '😭💀';
   // a bare login ("agent00") reads better capitalized; display names ("KaiCenat") stay as they are
   const streamer = /^[a-z0-9_]+$/.test(o.streamer) ? o.streamer.charAt(0).toUpperCase() + o.streamer.slice(1) : o.streamer;
   const game = titleGame(o.game ?? '', o.streamTitle);
   const hook = bestSpokenHeader(o.words, o.peakSec);
-  // no hype / event line: the first real sentence still beats a generic template
-  const said = tidyWhisperText(o.words.map((w) => w.w).join(' '))
-    .split(/(?<=[.!?])\s+/)
-    .map((x) => x.replace(FILLER_START, '').trim())
-    .find((x) => x.split(/\s+/).length >= 3 && !LAUGH_RE.test(x) && !SLUR_RE.test(x));
-  let quote = maskSlurs(censorSwears(hook?.text ?? said ?? ''))
-    .replace(/[!?.,…\s]+$/, '')
-    .replace(/^["']|["']$/g, '')
-    .trim();
-  // keep it short enough that the whole title fits in the Shorts feed (~70 chars)
-  const words = quote.split(/\s+/).filter(Boolean);
-  const full = words.length;
-  while (words.length > 3 && words.join(' ').length > 42) words.pop();
-  if (words.length < full) {
-    // shortened: end at a clause break or at least not on "the" / "and"
-    const comma = words.findIndex((w, i) => i >= 2 && /,$/.test(w));
-    if (comma >= 0) words.splice(comma + 1);
-    else while (words.length > 3 && DANGLING_END.test(words[words.length - 1].replace(/[,.!?]+$/, ''))) words.pop();
+  const clean = (t: string) => tidyQuote(maskSlurs(censorSwears(t)).replace(/[!?.,…\s]+$/, '').replace(/^["']|["']$/g, '').trim());
+  let quote = hook ? fitQuote(clean(hook.text)) : '';
+  // No hype / event line: a short, complete sentence from the clip still beats a generic template. Only lines that
+  // pass the same checks as a hook (the old "first sentence, cut at 42 characters" fallback wrote titles like
+  // "Money to Get the Good Ending I Also Have").
+  if (!quote) {
+    // (fitQuote already trimmed each line to a complete thought or returned '')
+    const lines = tidyWhisperText(o.words.map((w) => w.w).join(' '))
+      .split(/(?<=[.!?])\s+/)
+      .map((x) => fitQuote(clean(x.replace(FILLER_START, ''))))
+      .filter((x) => {
+        const toks = x.split(/\s+/).filter((t) => /[a-z0-9]/i.test(t));
+        return toks.length >= 2 && toks.length <= 8 && !DANGLING_START.test(x) && !LAUGH_RE.test(x) && !SLUR_RE.test(x) &&
+          !/\b([a-z']{2,})\s+\1\b/i.test(x) && new Set(toks.map((t) => t.toLowerCase())).size >= toks.length * 0.7;
+      });
+    // a real sentence first; a bare exclamation ("Oh My God") only as a last resort, still better than the template
+    quote = lines.find((x) => !BARE_EXCLAMATION_RE.test(x) && x.split(/\s+/).length >= 3) ?? lines.find((x) => BARE_EXCLAMATION_RE.test(x)) ?? '';
   }
-  // never end mid-thought ("Oh My God, It's" → "Oh My God"), whether we shortened it or the hook came that way
-  // (a word ending in a comma is a clause break, "as well,", so it stays)
-  while (words.length > 2 && !/,$/.test(words[words.length - 1]) && DANGLING_END.test(words[words.length - 1].replace(/[.!?]+$/, ''))) words.pop();
-  quote = words.join(' ').replace(/[,;:]+$/, '');
   const inGame = game && !quote.toLowerCase().includes(game.toLowerCase()) ? ` In ${game}` : '';
   if (!quote) {
     const what = o.reaction === 'laugh' ? 'Could Not Stop Laughing' : o.reaction === 'scare' ? 'Got Jumpscared' : 'Could Not Believe This';

@@ -58,7 +58,7 @@ test('1–2 word caption lines, swears masked, cues only in silent beats', () =>
 
 test('Shorts titles: streamer, quote in Title Case, game, two emojis, no hashtags', () => {
   const t = shortsTitle({ streamer: 'agent00', words: say(0, 'yo you fucked your son bro!'), game: 'Grand Theft Auto VI', reaction: 'shock' });
-  assert.equal(t, 'Agent00: "You F*cked Your Son Bro" In GTA 6! 😱💀');
+  assert.equal(t, 'Agent00: "You F*cked Your Son" In GTA 6! 😱💀');
   assert.ok(!t.includes('#'));
   assert.equal(shortsTitle({ streamer: 'KaiCenat', words: [], game: 'Just Chatting', reaction: 'laugh' }), 'KaiCenat Could Not Stop Laughing! 😭💀');
   assert.equal(titleCase('what am i doing in gta'), 'What Am I Doing in GTA');
