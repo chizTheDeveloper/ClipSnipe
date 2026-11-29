@@ -5345,6 +5345,13 @@
     .yp-foot .btn { height: 42px; border-radius: 10px; padding: 0 22px; font-weight: 700; }
     .yp button:disabled { opacity: .55; cursor: not-allowed; }
     .yp [hidden], .yt-card [hidden] { display: none !important; }
+    /* clip previews: still image, video on hover */
+    .vt-img { width: 100%; height: 100%; object-fit: cover; display: block; background: #07060b; }
+    .vt-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .15s; pointer-events: none; }
+    .vt-vid.on { opacity: 1; }
+    .lx-media .vt-img, .lx-media .vt-vid { object-position: center top; }
+    .lx-media.wide .vt-img, .lx-media.wide .vt-vid { object-position: center; }
+    .ed-lib-media, .ed-cont-thumb, .lv-recent-thumb { position: relative; }
   </style>
 </head>
 
@@ -6675,6 +6682,28 @@
     'use strict';
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    /**
+     * Clip preview for a grid card: a small cached JPEG still (lazy-loaded), with the video attached only on hover.
+     * Grids used to load a <video> per card, which tied up the browser's 6 connections to the server so clicks waited.
+     */
+    function vthumb(c) {
+      const v = `?v=${c.version || 0}`;
+      const still = c.videoUrl.replace(/^\/media\//, '/thumb/').replace(/\.mp4$/i, '.jpg') + v;
+      return `<img class="vt-img" src="${still}" loading="lazy" decoding="async" alt=""><video class="vt-vid" muted loop playsinline preload="none" data-src="${c.videoUrl}${v}"></video>`;
+    }
+    // hovering a card: give its video a source just before the card's own hover code calls play()
+    document.addEventListener('mouseover', (e) => {
+      const host = e.target.closest?.('.lx-media, .ed-lib-card, .ed-cont-card, .lv-recent-row');
+      const vid = host?.querySelector('.vt-vid');
+      if (vid && !vid.getAttribute('src')) vid.src = vid.dataset.src;
+    });
+    document.addEventListener('playing', (e) => { if (e.target.classList?.contains('vt-vid')) e.target.classList.add('on'); }, true);
+    document.addEventListener('pause', (e) => { if (e.target.classList?.contains('vt-vid')) e.target.classList.remove('on'); }, true);
+    // 16:9 raw captures: centre the still instead of anchoring it to the top
+    document.addEventListener('load', (e) => {
+      const img = e.target;
+      if (img.classList?.contains('vt-img') && img.naturalWidth > img.naturalHeight) img.closest('.lx-media')?.classList.add('wide');
+    }, true);
     const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
     const svgIco = (body, cls = '') => `<svg class="ico${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
     const ICO = {
@@ -7854,7 +7883,7 @@
       return `
         <div class="lx-card${lib.sel.has(libKey(b, c)) ? ' sel' : ''}" data-k="${k}">
           <div class="lx-media" data-open="${k}">
-            ${c.videoUrl ? `<video muted loop playsinline preload="metadata" src="${c.videoUrl}?v=${c.version || 0}#t=0.8"></video>` : ''}
+            ${c.videoUrl ? vthumb(c) : ''}
             <span class="lx-check" data-check="${k}" title="Select"></span>
             ${dur ? `<span class="lx-dur">${dur}</span>` : ''}
             <span class="lx-play"></span>
@@ -8246,7 +8275,7 @@
           const dur = c.endSec > c.startSec ? `${Math.round(c.endSec - c.startSec)}s` : '';
           return `
             <div class="lv-recent-row" data-lridx="${i}">
-              <div class="lv-recent-thumb"><video src="${c.videoUrl}?v=${c.version || 0}#t=0.5" muted playsinline preload="metadata"></video></div>
+              <div class="lv-recent-thumb">${vthumb(c)}</div>
               <div class="lv-recent-meta">
                 <div class="t" title="${esc(c.title || c.file)}">${esc(c.title || c.file)}</div>
                 <div class="s">${esc(b.channel)}${dur ? ` · ${dur}` : ''}</div>
@@ -8913,7 +8942,7 @@
             return `
           <div class="ed-cont-card" data-cidx="${i}">
             <div class="ed-cont-thumb">
-              <video src="${c.videoUrl}?v=${c.version || 0}#t=0.5" muted playsinline preload="metadata"></video>
+              ${vthumb(c)}
               ${dur ? `<span class="dur">${dur}</span>` : ''}
             </div>
             <div class="ed-cont-meta">
@@ -8956,7 +8985,7 @@
           return `
         <div class="ed-lib-card" data-edidx="${idx}">
           <div class="ed-lib-media">
-            <video src="${c.videoUrl}?v=${c.version || 0}#t=0.5" muted playsinline preload="metadata"></video>
+            ${vthumb(c)}
             ${dur ? `<span class="ed-dur">${dur}</span>` : ''}
             <div class="ed-lib-hover">
               <button class="btn-prev" data-edprev="${idx}" type="button"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg> Preview</button>

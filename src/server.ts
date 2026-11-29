@@ -262,6 +262,7 @@ async function deleteClip(dir: string, file: string) {
   const base = file.replace(/\.mp4$/i, '');
   await removeEnhanceFiles(path.join(dir, file));
   for (const ext of ['.mp4', '.txt', '.srt']) await fs.promises.rm(path.join(dir, base + ext), { force: true });
+  await fs.promises.rm(path.join(dir, '.thumbs', base + '.jpg'), { force: true });
   const manifestPath = path.join(dir, 'clips.json');
   if (fs.existsSync(manifestPath)) {
     const m = JSON.parse(await fs.promises.readFile(manifestPath, 'utf8')) as { clips?: Array<{ file?: string }> };
@@ -450,13 +451,14 @@ const MIME: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-async function serveFile(req: http.IncomingMessage, res: http.ServerResponse, filePath: string, download = false) {
+async function serveFile(req: http.IncomingMessage, res: http.ServerResponse, filePath: string, download = false, cacheable = false) {
   const stat = await fs.promises.stat(filePath);
   const ext = path.extname(filePath).toLowerCase();
   const headers: Record<string, string | number> = {
     'Content-Type': MIME[ext] || 'application/octet-stream',
     'Accept-Ranges': 'bytes',
-    'Cache-Control': 'no-cache',
+    // versioned clip URLs (?v=) change when a clip is re-rendered, so the browser may keep them
+    'Cache-Control': cacheable && !download ? 'private, max-age=86400' : 'no-cache',
   };
   if (download) headers['Content-Disposition'] = `attachment; filename="${path.basename(filePath).replace(/"/g, '')}"`;
   const range = req.headers.range;
@@ -464,6 +466,8 @@ async function serveFile(req: http.IncomingMessage, res: http.ServerResponse, fi
   if (match && (match[1] || match[2])) {
     let start = match[1] ? Number(match[1]) : Math.max(0, stat.size - Number(match[2]));
     let end = match[1] && match[2] ? Math.min(Number(match[2]), stat.size - 1) : stat.size - 1;
+    // open-ended "bytes=N-" from a video element: send a piece, not the rest of the file
+    if (match[1] && !match[2] && !download) end = Math.min(end, start + MEDIA_CHUNK - 1);
     if (start > end || start >= stat.size) {
       res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` });
       res.end();
@@ -494,7 +498,68 @@ function clipLayout(clip: string): string {
   }
 }
 
-async function serveMedia(req: http.IncomingMessage, res: http.ServerResponse, outDir: string, pathname: string, download: boolean) {
+
+/** At most this much of a video per open-ended range request ("bytes=0-"). Browsers ask for more when they need it;
+ *  without a cap every preview streamed its whole file and held one of the browser's 6 connections to this server,
+ *  so clicks (API calls) queued behind video downloads. */
+const MEDIA_CHUNK = 2 * 1024 * 1024;
+
+// ── clip thumbnails: a small JPEG still per clip, made once and cached next to it (.thumbs/) ──
+let thumbJobs = 0;
+const thumbWaiters: Array<() => void> = [];
+async function withThumbSlot<T>(fn: () => Promise<T>): Promise<T> {
+  if (thumbJobs >= 3) await new Promise<void>((r) => thumbWaiters.push(r));
+  thumbJobs++;
+  try {
+    return await fn();
+  } finally {
+    thumbJobs--;
+    thumbWaiters.shift()?.();
+  }
+}
+const thumbInflight = new Map<string, Promise<void>>();
+
+async function serveThumb(res: http.ServerResponse, outDir: string, pathname: string) {
+  const parts = pathname.replace(/^\/thumb\//, '').split('/').map((p) => decodeURIComponent(p));
+  if (parts.length !== 3 || !/\.jpg$/i.test(parts[2])) {
+    res.writeHead(404);
+    res.end('Not found');
+    return;
+  }
+  const clip = safeResolveUnder(outDir, parts[0], parts[1], path.basename(parts[2]).replace(/\.jpg$/i, '.mp4'));
+  const clipStat = clip ? await fs.promises.stat(clip).catch(() => null) : null;
+  if (!clip || !clipStat) {
+    res.writeHead(404);
+    res.end('Not found');
+    return;
+  }
+  const thumb = path.join(path.dirname(clip), '.thumbs', path.basename(clip).replace(/\.mp4$/i, '.jpg'));
+  const thumbStat = await fs.promises.stat(thumb).catch(() => null);
+  if (!thumbStat || thumbStat.mtimeMs < clipStat.mtimeMs) {
+    let job = thumbInflight.get(thumb);
+    if (!job) {
+      job = withThumbSlot(async () => {
+        await fs.promises.mkdir(path.dirname(thumb), { recursive: true });
+        const seek = Math.min(0.8, Math.max(0, (await probeVideo(clip).catch(() => ({ durationSec: 2 }))).durationSec - 0.1));
+        await run(FFMPEG, ['-y', '-v', 'error', '-ss', seek.toFixed(2), '-i', clip, '-frames:v', '1', '-vf', 'scale=360:-2', '-q:v', '5', thumb], { timeoutMs: 30000 });
+      }).finally(() => thumbInflight.delete(thumb));
+      thumbInflight.set(thumb, job);
+    }
+    try {
+      await job;
+    } catch {
+      res.writeHead(404);
+      res.end('No thumbnail');
+      return;
+    }
+  }
+  const buf = await fs.promises.readFile(thumb);
+  // the URL carries the clip's version (?v=), so a re-rendered clip gets a new URL: safe to keep for a week
+  res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': buf.length, 'Cache-Control': 'private, max-age=604800' });
+  res.end(buf);
+}
+
+async function serveMedia(req: http.IncomingMessage, res: http.ServerResponse, outDir: string, pathname: string, download: boolean, cacheable = false) {
   const parts = pathname.replace(/^\/media\//, '').split('/').map((p) => decodeURIComponent(p));
   const filePath = parts.length === 3 ? safeResolveUnder(outDir, ...parts) : null;
   if (!filePath || !fs.existsSync(filePath)) {
@@ -502,7 +567,7 @@ async function serveMedia(req: http.IncomingMessage, res: http.ServerResponse, o
     res.end('Not found');
     return;
   }
-  await serveFile(req, res, filePath, download);
+  await serveFile(req, res, filePath, download, cacheable);
 }
 
 const server = http.createServer(async (req, res) => {
@@ -654,7 +719,12 @@ const server = http.createServer(async (req, res) => {
           }
         }
       }
-      await serveMedia(req, res, outDir, pathname, download);
+      await serveMedia(req, res, outDir, pathname, download, url.searchParams.has('v'));
+      return;
+    }
+
+    if (req.method === 'GET' && pathname.startsWith('/thumb/')) {
+      await serveThumb(res, outDir, pathname);
       return;
     }
 
