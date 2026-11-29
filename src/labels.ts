@@ -54,11 +54,11 @@ export function setLabel(outDir: string, key: string, value: number | null): num
 // What you do with a clip says how good it was: downloading it (to post) = good, deleting it = bad pick.
 // Kept apart from your explicit ratings in <outDir>/feedback.json; an explicit rating always wins.
 
-export type FeedbackAction = 'downloaded' | 'deleted';
+export type FeedbackAction = 'downloaded' | 'deleted' | 'posted';
 export type Feedback = Record<string, Partial<Record<FeedbackAction, string>>>;
 
 /** The rating an action stands for when you didn't rate the clip yourself */
-export const IMPLICIT_RATING: Record<FeedbackAction, number> = { downloaded: 8, deleted: 2 };
+export const IMPLICIT_RATING: Record<FeedbackAction, number> = { downloaded: 8, posted: 9, deleted: 2 };
 
 const feedbackFile = (outDir: string) => path.join(outDir, 'feedback.json');
 
@@ -84,10 +84,17 @@ export function recordFeedback(outDir: string, key: string, action: FeedbackActi
 /** The latest thing you did with a clip, if anything. */
 export function lastAction(f: Partial<Record<FeedbackAction, string>> | undefined): FeedbackAction | undefined {
   if (!f) return undefined;
-  const d = f.downloaded ? Date.parse(f.downloaded) : -Infinity;
-  const x = f.deleted ? Date.parse(f.deleted) : -Infinity;
-  if (d === -Infinity && x === -Infinity) return undefined;
-  return x >= d ? 'deleted' : 'downloaded';
+  // the most recent action wins (posting to YouTube counts as the strongest "this was good")
+  let best: FeedbackAction | undefined;
+  let at = -Infinity;
+  for (const a of ['downloaded', 'posted', 'deleted'] as const) {
+    const t = f[a] ? Date.parse(f[a]!) : -Infinity;
+    if (t !== -Infinity && t >= at) {
+      best = a;
+      at = t;
+    }
+  }
+  return best;
 }
 
 /**

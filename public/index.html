@@ -5295,6 +5295,56 @@
     .ra-menu .ra-warn { display: block; margin-top: 6px; color: var(--amber); }
     .ra-menu button { display: block; width: 100%; text-align: left; padding: 9px 12px; border: 0; border-radius: 7px; background: transparent; color: var(--text); font: inherit; font-size: 13.5px; cursor: pointer; }
     .ra-menu button:hover { background: var(--panel-3); }
+    /* ═════════ YouTube posting ═════════ */
+    .yt-logo svg { width: 26px; height: 26px; }
+    .yt-state[hidden] { display: none !important; }
+    .yt-txt { margin: 4px 0 0; font-size: 14px; color: var(--text); }
+    .yt-ch { display: flex !important; flex-direction: row !important; align-items: center; gap: 12px; }
+    .yt-ch img { width: 40px; height: 40px; border-radius: 50%; background: var(--panel-3); flex: none; }
+    .yt-ch img[src=""] { visibility: hidden; }
+    .yt-ch > div { display: flex; flex-direction: column; gap: 2px; }
+    .yt-ch > div > span { font-size: 12.5px; color: var(--muted); }
+    .lx-acts .lx-yt { width: 40px; padding: 0; justify-content: center; margin-left: auto; }
+    .lx-acts .lx-yt svg { width: 20px; height: 20px; }
+    .lx-acts .lx-yt + .lx-more { margin-left: 0; }
+    .lx-posted { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); }
+    .lx-posted svg { width: 16px; height: 16px; flex: none; }
+    .lx-posted a { color: var(--accent-2); text-decoration: none; font-weight: 600; }
+    .lx-posted a:hover { text-decoration: underline; }
+    .lx-posted.warn { color: var(--amber); }
+
+    .yp-back { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 20px; background: rgba(5, 4, 10, .72); backdrop-filter: blur(3px); }
+    .yp-back[hidden] { display: none; }
+    .yp { width: min(920px, 100%); max-height: calc(100vh - 40px); display: flex; flex-direction: column; border: 1px solid var(--line-2); border-radius: 16px; background: var(--panel); box-shadow: 0 30px 80px rgba(0, 0, 0, .55); overflow: hidden; }
+    .yp-head { display: flex; align-items: center; gap: 14px; padding: 18px 22px; border-bottom: 1px solid var(--line-2); }
+    .yp-head h2 { margin: 0; font-size: 19px; font-weight: 800; color: #fff; }
+    .yp-head p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+    .yp-head .grow { flex: 1; }
+    .yp-head .lx-more { width: 38px; height: 36px; font-size: 15px; }
+    .yp-body { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 22px; padding: 20px 22px; overflow-y: auto; }
+    @media (max-width: 720px) { .yp-body { grid-template-columns: 1fr; } .yp-prev { max-width: 220px; margin: 0 auto; } }
+    .yp-prev { position: relative; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; background: #07060b; border: 1px solid var(--line-2); align-self: start; }
+    .yp-prev video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .yp-fields { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .yp-f { display: flex; flex-direction: column; gap: 7px; font-size: 14px; font-weight: 600; }
+    .yp-f > span { display: flex; justify-content: space-between; }
+    .yp-f > span i { font-style: normal; font-weight: 500; color: var(--dim); font-size: 12.5px; }
+    .yp-f input, .yp-f textarea { width: 100%; border-radius: 9px; border: 1px solid var(--line-2); background: #0d0c14; color: var(--text); font: inherit; font-weight: 400; font-size: 14px; padding: 10px 12px; }
+    .yp-f input { height: 40px; padding: 0 12px; }
+    .yp-f textarea { resize: vertical; min-height: 96px; line-height: 1.45; }
+    .yp-f input[hidden], .yp-f small[hidden] { display: none; }
+    .yp-f input:focus, .yp-f textarea:focus { outline: none; border-color: var(--accent-2); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .yp-f small { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+    .yp-f .ax-seg { align-self: flex-start; flex-wrap: wrap; }
+    .yp-connect { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft); font-size: 14px; }
+    .yp-connect[hidden] { display: none; }
+    .yp-connect span { color: var(--muted); font-size: 13.5px; }
+    .yp-connect .btn { align-self: flex-start; height: 38px; border-radius: 9px; }
+    .yp-foot { display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-top: 1px solid var(--line-2); }
+    .yp-foot .dim { flex: 1; font-size: 13px; }
+    .yp-foot .btn { height: 42px; border-radius: 10px; padding: 0 22px; font-weight: 700; }
+    .yp button:disabled { opacity: .55; cursor: not-allowed; }
+    .yp [hidden], .yt-card [hidden] { display: none !important; }
   </style>
 </head>
 
@@ -5740,6 +5790,7 @@
               <button type="button" class="on" data-libtab="all">All clips <span class="n" id="libTabAll">0</span></button>
               <button type="button" data-libtab="ready">Ready <span class="n" id="libTabReady">0</span></button>
               <button type="button" data-libtab="draft">Drafts <span class="n" id="libTabDraft">0</span></button>
+              <button type="button" data-libtab="posted">Posted <span class="n" id="libTabPosted">0</span></button>
               <button type="button" data-libtab="review">Needs review <span class="n" id="libTabReview">0</span></button>
             </div>
 
@@ -6248,6 +6299,20 @@
                 <!-- Delivery -->
                 <div class="sx-pane" data-pane="delivery">
                   <div class="sx-ptitle"><h2>Delivery &amp; integrations</h2><p>Where finished clips get sent, from any mode.</p></div>
+                  <div class="sx-card yt-card">
+                    <div class="sx-chead"><span class="sx-ico yt-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff0033" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6z"/></svg></span><div><h3>YouTube</h3><p>Post and schedule your clips as Shorts, right from the Library.</p></div></div>
+                    <div class="yt-state" id="ytStateOff" hidden>
+                      <p class="yt-txt">YouTube posting needs a one-time Google setup on this PC. In the <b>Google Cloud console</b> for your Rovekt project:</p>
+                      <ol class="ac-steps">
+                        <li><b>APIs &amp; Services → OAuth consent screen:</b> app name <b>Rovekt</b>, user type <b>External</b>, and add your own Google account under <b>Test users</b>.</li>
+                        <li><b>Credentials → Create credentials → OAuth client ID → Desktop app</b>, then <b>Download JSON</b>.</li>
+                        <li>Save that file as:<div class="sx-static mono ac-path" id="ytClientPath">youtube.client.json</div></li>
+                      </ol>
+                      <div class="ac-acts"><button class="btn primary" id="ytCheck" type="button">Check again</button><span class="dim" id="ytCheckMsg"></span></div>
+                    </div>
+                    <div class="sx-row yt-state" id="ytStateReady" hidden><div><b>Not connected</b><span>Sign in with the Google account that owns your channel and allow uploads.</span></div><button class="btn primary" id="ytConnect" type="button">Connect YouTube</button></div>
+                    <div class="sx-row yt-state" id="ytStateOn" hidden><div class="yt-ch"><img id="ytChThumb" alt="" referrerpolicy="no-referrer" /><div><b id="ytChName"></b><span>Connected. Use <b>Post</b> on any clip in the Library.</span></div></div><button class="btn lx-outline lx-danger" id="ytDisconnect" type="button">Disconnect</button></div>
+                  </div>
                   <div class="sx-card">
                     <div class="sx-field"><label class="lbl" for="cDiscord">Discord webhook <span class="dim">(attaches MP4s up to 24 MB)</span></label><input id="cDiscord" placeholder="https://discord.com/api/webhooks/…" /></div>
                     <div class="sx-field"><label class="lbl" for="cWebhook">JSON webhook <span class="dim">(n8n, Make, Zapier)</span></label><input id="cWebhook" placeholder="https://…" /></div>
@@ -6565,6 +6630,46 @@
 
   <div class="toast" id="toast"></div>
 
+  <!-- ═════════ Post to YouTube (Canva-style share panel) ═════════ -->
+  <div class="yp-back" id="ypBack" hidden>
+    <form class="yp" id="ypForm" novalidate>
+      <div class="yp-head">
+        <span class="yt-logo"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#ff0033" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6z"/></svg></span>
+        <div class="grow"><h2>Post to YouTube</h2><p id="ypChannel">Shorts</p></div>
+        <button class="btn lx-more" id="ypClose" type="button" title="Close">✕</button>
+      </div>
+      <div class="yp-body">
+        <div class="yp-prev"><video id="ypVideo" muted loop playsinline autoplay preload="metadata"></video><span class="lx-dur" id="ypDur"></span></div>
+        <div class="yp-fields">
+          <div class="yp-connect" id="ypNeedConnect" hidden>
+            <b>Connect your channel first</b>
+            <span id="ypNeedTxt">Sign in with the Google account that owns your channel.</span>
+            <button class="btn primary" id="ypConnect" type="button">Connect YouTube</button>
+          </div>
+          <label class="yp-f"><span>Title <i id="ypTitleN">0/100</i></span><input id="ypTitle" maxlength="100" /></label>
+          <label class="yp-f"><span>Description <i id="ypDescN">0/5000</i></span><textarea id="ypDesc" rows="5"></textarea></label>
+          <div class="yp-f"><span>Visibility</span>
+            <div class="ax-seg" id="ypPrivacy"><button type="button" class="on" data-v="public">Public</button><button type="button" data-v="unlisted">Unlisted</button><button type="button" data-v="private">Private</button></div>
+          </div>
+          <div class="yp-f"><span>Made for kids?</span>
+            <div class="ax-seg" id="ypKids"><button type="button" class="on" data-v="no">No, not made for kids</button><button type="button" data-v="yes">Yes</button></div>
+            <small>YouTube requires an answer for every upload.</small>
+          </div>
+          <div class="yp-f"><span>When</span>
+            <div class="ax-seg" id="ypWhen"><button type="button" class="on" data-v="now">Post now</button><button type="button" data-v="later">Schedule</button></div>
+            <input id="ypAt" type="datetime-local" hidden />
+            <small id="ypAtHint" hidden>YouTube publishes it at this time, even if this PC is off.</small>
+          </div>
+          <div class="au-err hidden" id="ypErr" role="alert"></div>
+        </div>
+      </div>
+      <div class="yp-foot">
+        <span class="dim" id="ypNote">Vertical clips up to 3 minutes are posted as Shorts.</span>
+        <button class="btn lx-outline" id="ypCancel" type="button">Cancel</button>
+        <button class="btn primary" id="ypSubmit" type="submit">Post to YouTube</button>
+      </div>
+    </form>
+  </div>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <script>
     'use strict';
@@ -7734,6 +7839,13 @@
         : st === 'draft' ? `<span class="lx-badge draft">${LIB_ICO.doc} Draft</span>`
           : `<span class="lx-badge review">${LIB_ICO.warn} Needs review</span>`;
     }
+    /** "Posted to YouTube · View" / "Scheduled · Tue 6:00 PM" on a Library card */
+    function libPostedHtml(y) {
+      const sched = y.publishAt && Date.parse(y.publishAt) > Date.now();
+      const forced = !y.publishAt && y.requestedPrivacy !== 'private' && y.privacy === 'private';
+      const when = sched ? new Date(y.publishAt).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+      return `<div class="lx-posted${forced ? ' warn' : ''}">${YT_ICO}${sched ? `Scheduled · ${esc(when)}` : forced ? 'On YouTube (kept private)' : y.privacy === 'unlisted' ? 'Posted · unlisted' : 'Posted to YouTube'} · <a href="${esc(y.url)}" target="_blank" rel="noopener">View</a></div>`;
+    }
     function libCardHtml(b, c, k) {
       const st = libStatus(b, c);
       const dur = c.endSec > c.startSec ? `${Math.round(c.endSec - c.startSec)}s` : '';
@@ -7756,9 +7868,11 @@
               : `<div class="lx-score none">${LIB_ICO.spark} No AI score</div>`}
             ${c.file ? `<div class="lx-rate" title="Your rating teaches ClipSnipe what a good clip is (1 star = 2/10)">${c.myRating != null ? 'Your rating' : 'Rate this clip'}
               <span class="lx-stars">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="${n <= stars ? 'on' : ''}" data-star="${k}:${n}" aria-label="${n} star${n > 1 ? 's' : ''}">${LIB_ICO.star}</button>`).join('')}</span></div>` : ''}
+            ${c.youtube ? libPostedHtml(c.youtube) : ''}
             <div class="lx-acts">
               ${c.file ? `<button class="btn primary" type="button" data-edit="${k}">${LIB_ICO.edit} Edit</button>` : ''}
               ${c.videoUrl ? `<a class="btn" href="${c.videoUrl}?download">${LIB_ICO.dl} Download</a>` : ''}
+              ${c.file ? `<button class="btn lx-yt" type="button" data-yt="${k}" title="${c.youtube ? 'Post to YouTube again' : 'Post to YouTube'}">${YT_ICO}</button>` : ''}
               <button class="btn lx-more" type="button" data-menu="${k}" title="More">⋯</button>
             </div>
           </div>
@@ -7787,12 +7901,13 @@
       $('libTabReady').textContent = count('ready');
       $('libTabDraft').textContent = count('draft');
       $('libTabReview').textContent = count('review');
+      $('libTabPosted').textContent = items.filter((i) => i.c.youtube).length;
       $('libTabs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.libtab === lib.tab));
       $('libViewToggle').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.libview === lib.view));
 
       const time = (i) => Date.parse(i.c.renderedAt || i.b.createdAt || '') || 0;
       const shown = items
-        .filter((i) => (lib.tab === 'all' ? i.st !== 'review' : i.st === lib.tab))
+        .filter((i) => (lib.tab === 'all' ? i.st !== 'review' : lib.tab === 'posted' ? Boolean(i.c.youtube) : i.st === lib.tab))
         .sort((a, z) => sort === 'oldest' ? time(a) - time(z)
           : sort === 'score' ? (z.c.rating ?? -1) - (a.c.rating ?? -1) || time(z) - time(a)
             : sort === 'mine' ? (z.c.myRating ?? -1) - (a.c.myRating ?? -1) || time(z) - time(a)
@@ -7869,12 +7984,13 @@
     window.addEventListener('scroll', () => $('libMenu').classList.add('hidden'), true);
 
     $('libBody').addEventListener('click', async (e) => {
-      const t = e.target.closest('[data-check],[data-open],[data-star],[data-edit],[data-menu],[data-gmenu],[data-autoall]');
+      const t = e.target.closest('[data-check],[data-open],[data-star],[data-edit],[data-yt],[data-menu],[data-gmenu],[data-autoall]');
       if (!t) return;
       const d = t.dataset;
       if (d.check !== undefined) { e.stopPropagation(); return libToggleSel(d.check); }
       if (d.open !== undefined) return lib.selecting ? libToggleSel(d.open) : openModal(libItem(d.open));
       if (d.edit !== undefined) return openClipEditor(libItem(d.edit));
+      if (d.yt !== undefined) return openPostPanel(libItem(d.yt));
       if (d.star !== undefined) {
         const [k, n] = d.star.split(':'); const { b, c } = libItem(k);
         const cur = c.myRating == null ? 0 : Math.round(c.myRating / 2);
@@ -7896,6 +8012,8 @@
         const { b, c } = libItem(d.menu);
         return libOpenMenu(t, [
           { label: 'Preview', run: () => openModal({ b, c }) },
+          ...(c.file ? [{ label: c.youtube ? 'Post to YouTube again' : 'Post to YouTube', run: () => openPostPanel({ b, c }) }] : []),
+          ...(c.youtube ? [{ label: 'Open on YouTube', run: () => window.open(c.youtube.url, '_blank', 'noopener') }] : []),
           ...(c.captionText ? [{ label: 'Copy post caption', run: async () => { await navigator.clipboard.writeText(c.captionText); toast('Caption copied'); } }] : []),
           ...(c.srtUrl ? [{ label: 'Download subtitles (.srt)', run: () => { location.href = `${c.srtUrl}?download`; } }] : []),
           { label: 'Delete clip', danger: true, run: async () => { if (confirm(`Delete "${c.title}"?`)) await deleteClipReq(b, c); } },
@@ -8581,6 +8699,122 @@
       axSyncOut(); sxSyncLabels(); setCfgDirty(true);
       toast('Defaults restored. Save changes to keep them.');
     });
+    // ── YouTube posting ──
+    const YT_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff0033" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6z"/></svg>';
+    let yt = { configured: false, connected: false };
+    async function ytRefresh() {
+      try { yt = await api('/api/youtube/status'); } catch { yt = { configured: false, connected: false }; }
+      $('ytStateOff').hidden = yt.configured;
+      $('ytStateReady').hidden = !yt.configured || yt.connected;
+      $('ytStateOn').hidden = !yt.connected;
+      if (yt.clientFile) $('ytClientPath').textContent = yt.clientFile;
+      if (yt.channel) { $('ytChName').textContent = yt.channel.title; $('ytChThumb').src = yt.channel.thumbnail || ''; }
+      ypSyncConnect();
+      return yt;
+    }
+    async function ytConnect() {
+      try {
+        const { url } = await api('/api/youtube/connect', { method: 'POST' });
+        const w = window.open(url, 'rovekt-youtube', 'width=520,height=700');
+        if (!w) location.href = url;
+        // the sign-in tab tells us when it's done; poll too in case Google cut the link between the windows
+        const until = Date.now() + 5 * 60_000;
+        const tick = async () => { if ((await ytRefresh()).connected) { toast(`YouTube connected: ${yt.channel?.title || 'your channel'}`); return; } if (Date.now() < until) setTimeout(tick, 2500); };
+        setTimeout(tick, 2500);
+      } catch (err) { toast(err.message, true); }
+    }
+    window.addEventListener('message', (e) => { if (e.data === 'rovekt-youtube') ytRefresh(); });
+    $('ytConnect').addEventListener('click', ytConnect);
+    $('ypConnect').addEventListener('click', ytConnect);
+    $('ytDisconnect').addEventListener('click', async () => {
+      if (!confirm(`Disconnect ${yt.channel?.title || 'YouTube'}? Rovekt will no longer be able to post to it.`)) return;
+      try { await api('/api/youtube/disconnect', { method: 'POST' }); toast('YouTube disconnected'); ytRefresh(); } catch (err) { toast(err.message, true); }
+    });
+    $('ytCheck').addEventListener('click', async () => {
+      $('ytCheckMsg').textContent = 'Checking…';
+      const s = await ytRefresh();
+      $('ytCheckMsg').textContent = s.configured ? '' : 'No valid youtube.client.json yet. It must be the Desktop app JSON downloaded from Credentials.';
+    });
+    // Settings → Delivery shows the current state whenever Settings opens
+    $('sxNav').addEventListener('click', (e) => { if (e.target.closest('[data-sx="delivery"]')) ytRefresh(); });
+
+    // the Canva-style post panel
+    let yp = null;
+    const ypSeg = (id) => $(id).querySelector('button.on')?.dataset.v;
+    function ypSetSeg(id, v) { $(id).querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); }
+    for (const id of ['ypPrivacy', 'ypKids', 'ypWhen']) {
+      $(id).addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; ypSetSeg(id, b.dataset.v); ypSyncWhen(); });
+    }
+    function ypSyncConnect() {
+      if (!$('ypBack') || $('ypBack').hidden) return;
+      $('ypNeedConnect').hidden = yt.connected;
+      $('ypNeedTxt').textContent = yt.configured ? 'Sign in with the Google account that owns your channel.' : 'YouTube posting needs a one-time setup first: Settings → Delivery.';
+      $('ypConnect').hidden = !yt.configured;
+      $('ypChannel').textContent = yt.connected ? `Posting to ${yt.channel?.title || 'your channel'} as a Short` : 'Not connected';
+      $('ypSubmit').disabled = !yt.connected;
+    }
+    function ypSyncWhen() {
+      const later = ypSeg('ypWhen') === 'later';
+      $('ypAt').hidden = $('ypAtHint').hidden = !later;
+      $('ypSubmit').textContent = later ? 'Schedule' : 'Post to YouTube';
+      $('ypTitleN').textContent = `${[...$('ypTitle').value].length}/100`;
+      $('ypDescN').textContent = `${new Blob([$('ypDesc').value]).size}/5000`;
+    }
+    $('ypTitle').addEventListener('input', ypSyncWhen);
+    $('ypDesc').addEventListener('input', ypSyncWhen);
+    function openPostPanel({ b, c }) {
+      yp = { b, c };
+      $('ypVideo').src = c.videoUrl ? `${c.videoUrl}?v=${c.version || 0}` : '';
+      $('ypDur').textContent = c.endSec > c.startSec ? `${Math.round(c.endSec - c.startSec)}s` : '';
+      $('ypTitle').value = [...(c.title || c.file || '')].slice(0, 100).join('');
+      $('ypDesc').value = c.captionText || '';
+      ypSetSeg('ypPrivacy', 'public'); ypSetSeg('ypKids', 'no'); ypSetSeg('ypWhen', 'now');
+      // default schedule: the next 6 PM local time (a common Shorts posting slot)
+      const t = new Date(); t.setHours(18, 0, 0, 0); if (t.getTime() < Date.now() + 30 * 60_000) t.setDate(t.getDate() + 1);
+      $('ypAt').value = new Date(t.getTime() - t.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+      $('ypAt').min = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+      $('ypErr').classList.add('hidden');
+      $('ypBack').hidden = false;
+      ypSyncWhen(); ypSyncConnect(); ytRefresh();
+      $('ypTitle').focus();
+    }
+    const ypClose = () => { $('ypBack').hidden = true; $('ypVideo').pause(); yp = null; };
+    $('ypClose').addEventListener('click', ypClose);
+    $('ypCancel').addEventListener('click', ypClose);
+    $('ypBack').addEventListener('mousedown', (e) => { if (e.target === $('ypBack')) ypClose(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('ypBack').hidden) ypClose(); });
+    $('ypForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!yp) return;
+      const later = ypSeg('ypWhen') === 'later';
+      const body = {
+        title: $('ypTitle').value, description: $('ypDesc').value, privacy: ypSeg('ypPrivacy'), madeForKids: ypSeg('ypKids') === 'yes',
+        publishAt: later && $('ypAt').value ? new Date($('ypAt').value).toISOString() : undefined,
+      };
+      const err = $('ypErr');
+      $('ypSubmit').disabled = true;
+      try {
+        const { b, c } = yp;
+        const { jobId } = await api(`/api/clips/${encodeURIComponent(b.channel)}/${encodeURIComponent(b.folder)}/${encodeURIComponent(c.file)}/youtube`, { method: 'POST', body });
+        ypClose();
+        toast(later ? 'Uploading and scheduling on YouTube…' : 'Uploading to YouTube…');
+        pollJobs();
+        // follow the upload; refresh the Library when YouTube has it
+        const follow = async () => {
+          const j = ((await api('/api/jobs').catch(() => ({ jobs: [] }))).jobs || []).find((x) => x.id === jobId);
+          if (!j || j.status === 'running') return setTimeout(follow, 3000);
+          if (j.status === 'error') return toast(`YouTube: ${j.error}`, true);
+          const last = (j.logs || []).filter((l) => /youtube\.com\/shorts/.test(l)).pop() || '';
+          toast(/PRIVATE/.test(last) ? 'Uploaded, but YouTube kept it private (unaudited app). Make it public in YouTube Studio.' : later ? 'Scheduled on YouTube ✓' : 'Posted to YouTube ✓', /PRIVATE/.test(last));
+          if (currentView === 'library') loadLibrary();
+        };
+        setTimeout(follow, 3000);
+      } catch (ex) {
+        err.textContent = ex.message; err.classList.remove('hidden');
+        $('ypSubmit').disabled = !yt.connected;
+      }
+    });
+
 
 
     $('btnSaveCfg').addEventListener('click', async () => {

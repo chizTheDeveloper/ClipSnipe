@@ -34,6 +34,7 @@ import {
 import { getChannelClips, getClipDownload, getRecentVods, parseTwitchInput } from './twitch.ts';
 import { DEFAULT_MIN_RATING, autoDeleteLibrary, rateSavedClip } from './rating.ts';
 import { labelKey, readLabels, recordFeedback, setLabel } from './labels.ts';
+import { cleanPost, connectUrl, disconnect as disconnectYouTube, finishConnect, postVideo, youtubeClientPath, youtubeStatus } from './youtube.ts';
 import { authEnabled, clearSessionCookieHeader, cookieFrom, createSession, firebaseConfig, firebaseConfigPath, isPublicRoute, readSession, sessionCookieHeader, verifyIdToken } from './auth.ts';
 import {
   type AssetKind,
@@ -553,6 +554,83 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(401, { 'Content-Type': 'text/plain' });
       res.end('Please sign in.');
       return;
+    }
+
+    // ── YouTube posting (per Rovekt account; "local" in the developer build) ──
+    const ytUid = user?.uid ?? 'local';
+    if (pathname === '/api/youtube/status' && req.method === 'GET') {
+      return json(res, 200, { ...youtubeStatus(ytUid), clientFile: youtubeClientPath() });
+    }
+    if (pathname === '/api/youtube/connect' && req.method === 'POST') {
+      try {
+        return json(res, 200, { url: connectUrl(ytUid, `http://${HOST}:${PORT}/api/youtube/callback`) });
+      } catch (err) {
+        return json(res, 400, { error: (err as Error).message });
+      }
+    }
+    if (pathname === '/api/youtube/callback' && req.method === 'GET') {
+      // Google redirects the browser here (a cross-site navigation, so no session cookie): the one-time state ties it
+      // to the account that clicked Connect
+      const done = (ok: boolean, msg: string) => {
+        res.writeHead(ok ? 200 : 400, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(`<!doctype html><meta charset="utf-8"><title>YouTube · Rovekt</title><body style="font:16px system-ui;background:#0c0b12;color:#f1f0f7;display:grid;place-items:center;height:100vh;margin:0"><div style="text-align:center;max-width:440px"><h2>${ok ? '✓ YouTube connected' : 'Could not connect YouTube'}</h2><p style="color:#9a97ad">${msg.replace(/[<>&]/g, '')}</p><p style="color:#9a97ad">You can close this tab and go back to Rovekt.</p></div><script>try{window.opener&&window.opener.postMessage('rovekt-youtube','*')}catch(e){};setTimeout(()=>window.close(),2500)</script>`);
+      };
+      const err = url.searchParams.get('error');
+      if (err) return done(false, err === 'access_denied' ? 'You cancelled, or uploads were not allowed.' : err);
+      try {
+        const ch = await finishConnect(url.searchParams.get('state') || '', url.searchParams.get('code') || '');
+        return done(true, `Clips will post to “${ch.title}”.`);
+      } catch (e) {
+        return done(false, (e as Error).message);
+      }
+    }
+    if (pathname === '/api/youtube/disconnect' && req.method === 'POST') {
+      await disconnectYouTube(ytUid);
+      return json(res, 200, { ok: true });
+    }
+    const ytPost = req.method === 'POST' ? pathname.match(/^\/api\/clips\/([^/]+)\/([^/]+)\/([^/]+\.mp4)\/youtube$/i) : null;
+    if (ytPost) {
+      const [chName, folder, file] = ytPost.slice(1).map((p) => decodeURIComponent(p));
+      const clip = safeResolveUnder(outDir, chName, folder, path.basename(file));
+      if (!clip || !fs.existsSync(clip)) return json(res, 404, { error: 'Clip not found' });
+      if (!youtubeStatus(ytUid).connected) return json(res, 400, { error: 'Connect your YouTube channel first (Settings → Delivery).' });
+      let post;
+      try {
+        post = cleanPost(await readJsonBody(req));
+      } catch (e) {
+        return json(res, 400, { error: (e as Error).message });
+      }
+      const job = enqueueJob(post.publishAt ? `Schedule on YouTube · ${post.title}` : `Post to YouTube · ${post.title}`, clip, async () => {
+        log.step(`Uploading ${path.basename(clip)} to YouTube…`);
+        const r = await postVideo(ytUid, clip, post, (f) => log.info(`Upload ${Math.round(f * 100)}%`));
+        // remember it on the clip (Library shows "Posted" / "Scheduled") and as strong "this was good" feedback
+        const manifestPath = path.join(path.dirname(clip), 'clips.json');
+        try {
+          const m = JSON.parse(await fs.promises.readFile(manifestPath, 'utf8')) as { clips?: Array<Record<string, unknown>> };
+          const entry = m.clips?.find((c) => c.file === path.basename(clip));
+          if (entry) {
+            entry.youtube = r;
+            await fs.promises.writeFile(manifestPath, JSON.stringify(m, null, 2), 'utf8');
+          }
+        } catch {
+          // a clip without a manifest still posted fine
+        }
+        try {
+          recordFeedback(outDir, labelKey(chName, folder, path.basename(clip)), 'posted');
+        } catch {
+          // best-effort
+        }
+        const forcedPrivate = !r.publishAt && r.requestedPrivacy !== 'private' && r.privacy === 'private';
+        log.info(
+          forcedPrivate
+            ? `Uploaded ${r.url}, but YouTube kept it PRIVATE: apps that haven't passed YouTube's API audit can only upload private videos. Make it public in YouTube Studio.`
+            : r.publishAt
+              ? `Scheduled ${r.url} to go public ${new Date(r.publishAt).toLocaleString()}`
+              : `Posted ${r.url} (${r.privacy})`
+        );
+        return 1;
+      });
+      return json(res, 200, { jobId: job.id });
     }
 
     if (req.method === 'GET' && pathname === '/') {

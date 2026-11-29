@@ -172,5 +172,5 @@ export const clearSessionCookieHeader = `${SESSION_COOKIE}=; Path=/; HttpOnly; S
 /** Routes reachable without signing in: the page itself and the sign-in handshake. */
 export function isPublicRoute(method: string, pathname: string): boolean {
   if (method === 'GET' && (pathname === '/' || pathname === '/favicon.ico')) return true;
-  return pathname === '/api/auth/config' || pathname === '/api/auth/me' || pathname === '/api/auth/session' || pathname === '/api/auth/logout';
+  return pathname === '/api/auth/config' || pathname === '/api/auth/me' || pathname === '/api/auth/session' || pathname === '/api/auth/logout' || (method === 'GET' && pathname === '/api/youtube/callback');
 }
